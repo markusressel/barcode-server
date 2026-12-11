@@ -1,6 +1,6 @@
 [project]
 name = "barcode-server"
-version = "2.5.0"
+version = "2.5.1"
 description = "A simple daemon to expose USB Barcode Scanner data to other services using Websockets, Webhooks or MQTT."
 readme = "README.md"
 requires-python = ">=3.13"
