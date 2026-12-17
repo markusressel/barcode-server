@@ -68,7 +68,8 @@ port = 9654
 ```
 
 `barcode-server config` shows the configuration barcode-server ends up with, see [Commands](../reference/cli.md).
-A changed file takes effect at the next start.
+A changed file takes effect at the next start. An invalid value, such as a port of `70000`, stops barcode-server at the
+start with an error that names the option.
 
 ## Environment variables
 
@@ -122,7 +123,7 @@ the path in `device_paths`.
     [Run it in Docker](../guides/docker.md#reach-it-from-outside-the-container).
 
 `server.port`
-:   The port of the server API, from 1 to 65534. Default: `9654`.
+:   The port of the server API, from 1 to 65535. Default: `9654`.
 
 `server.api_token`
 :   A token that every request and websocket client has to show, see
@@ -158,8 +159,9 @@ Set `http.url` to send every event as an HTTP request. The [guide](../guides/htt
 :   The method of the request: `GET`, `POST`, `PUT` or `PATCH`, in upper case. Default: `POST`.
 
 `http.headers`
-:   A list of headers to send with each request, each as `Name: value`. An item without `:` stops barcode-server at
-    the start with an `IndexError`. Default: none.
+:   A list of headers to send with each request, each as `Name: value`. An item without a name before a `:`
+    is an invalid value. `barcode-server config` shows the list as `_REDACTED_`, because headers often carry a token.
+    Default: none.
 
     ```yaml
     headers:
@@ -175,7 +177,7 @@ Set `mqtt.host` to publish every event to an MQTT broker. The [guide](../guides/
 :   The host name or address of the broker. Default: none, so nothing is published.
 
 `mqtt.port`
-:   The port of the broker, from 1 to 65534. Default: `1883`.
+:   The port of the broker, from 1 to 65535. Default: `1883`.
 
 `mqtt.client_id`
 :   The client ID barcode-server gives the broker. Several barcode-servers on one broker need different IDs. Default:
@@ -189,7 +191,7 @@ Set `mqtt.host` to publish every event to an MQTT broker. The [guide](../guides/
 
 `mqtt.qos`
 :   The MQTT quality of service of the messages: `0` (at most once), `1` (at least once) or `2` (exactly once).
-    barcode-server doesn't check the value: any other number makes every delivery fail. Default: `2`.
+    Any other number is an invalid value. Default: `2`.
 
 `mqtt.retain`
 :   Whether the broker keeps the last event of the topic and hands it to clients that subscribe later.
@@ -198,15 +200,14 @@ Set `mqtt.host` to publish every event to an MQTT broker. The [guide](../guides/
 ## Other options
 
 `id`
-:   The name of this barcode-server, sent with every event as `serverId`. Use letters, digits and `. _ - + / #`.
-    Default: a random UUID, a new one at each start; set it if a receiver needs to tell barcode-servers
-    apart.
+:   The name of this barcode-server, sent with every event as `serverId`. Use letters, digits and `. _ - + / #`;
+    any other character is an invalid value. Default: a random UUID, a new one at each start; set it if a receiver
+    needs to tell barcode-servers apart.
 
 `log_level`
-:   How much barcode-server logs: `DEBUG`, `INFO`, `WARNING` (or `WARN`), `ERROR` or `FATAL`, upper or lower case. `DEBUG` also
-    logs the websocket clients that connect and leave, and every delivery of an HTTP request or MQTT message.
-    `CRITICAL` is rejected as an invalid value. Default:
-    `INFO`.
+:   How much barcode-server logs: `DEBUG`, `INFO`, `WARNING` (or `WARN`), `ERROR` or `CRITICAL` (or `FATAL`), upper
+    or lower case. `DEBUG` also logs the websocket clients that connect and leave, and every delivery of an HTTP
+    request or MQTT message. Default: `INFO`.
 
 `stats.port`
 :   The port of the [metrics](../reference/metrics.md) for Prometheus. They are served on every network interface
