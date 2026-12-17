@@ -1363,7 +1363,8 @@ anything but <code>127.0.0.1</code>, and keep the port in a network you trust: t
 <dd>How long to wait after a failed delivery before the same event is tried again. Default: <code>2s</code>.</dd>
 <dt><code>drop_event_queue_after</code></dt>
 <dd>How old an event may be, counted from the scan, before it is dropped instead of delivered. barcode-server checks
-this when the event's turn comes in its queue. Default: <code>2h</code>.</dd>
+this when the event's turn comes in its queue and whenever a new event is added to the queue, so the queue of a
+websocket client that doesn't come back holds the events of this time span at most. Default: <code>2h</code>.</dd>
 </dl>
 <p>Both are durations: a number with a unit, such as <code>90s</code>, <code>5m</code>, <code>1h30m</code>, <code>2h</code> or <code>1d</code>, or a time such as <code>2:00:00</code>.
 A number without a unit is an error.</p>

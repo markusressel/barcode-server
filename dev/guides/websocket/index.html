@@ -1245,8 +1245,8 @@ happened while it was disconnected.</p>
 stores. barcode-server keeps the events of that ID while the program is away, so:</p>
 <ul>
 <li>Use the same ID every time the program connects. An ID that changes at each start leaves the queue of the old one
-  behind. barcode-server keeps adding every new event to it, in memory, until barcode-server restarts: such a queue
-  is never trimmed.</li>
+  behind. barcode-server keeps adding every new event to it, in memory, and drops the events in it once they are older
+  than <a href="../../configuration/#delivery"><code>drop_event_queue_after</code></a>, two hours by default.</li>
 <li>Give each program its own ID. While one connection with an ID is open, barcode-server rejects a second one with
   <code>400 Bad Request</code>, and also a request to <code>/devices</code> with that ID: use another ID for those.</li>
 </ul>
@@ -1267,8 +1267,9 @@ there says why it then needs a token.</p>
 <p>The messages are binary websocket messages that contain UTF-8 text. Python's <code>json.loads()</code> takes them as they are.
 In a browser, set <code>socket.binaryType = "arraybuffer"</code> and decode <code>event.data</code> with <code>new TextDecoder().decode()</code>
 before <code>JSON.parse()</code>.</p>
-<p>barcode-server sends nothing else on its own, also no pings. If the client sends text, barcode-server answers with
-text, see <a href="../../reference/api/#websocket">Websocket</a>; the events are the binary messages.</p>
+<p>barcode-server sends nothing else on its own, except a websocket ping when the client has been silent for 20
+seconds; websocat and websocket libraries answer it on their own. If the client sends text, barcode-server answers
+with text, see <a href="../../reference/api/#websocket">Websocket</a>; the events are the binary messages.</p>
 <h2 id="a-program-that-reconnects">A program that reconnects<a class="headerlink" href="#a-program-that-reconnects" title="Permanent link">&para;</a></h2>
 <p>A Python program with the library <a href="https://websockets.readthedocs.io/">websockets</a>, version 14 or newer, that prints
 every barcode and connects again whenever the connection fails:</p>
@@ -1301,7 +1302,7 @@ every barcode and connects again whenever the connection fails:</p>
 <p>Stop the program, scan a barcode, and start it again: it receives the scan it missed first.</p>
 <p>The program also waits and tries again on <code>400 Bad Request</code>. barcode-server doesn't notice at once that a connection
 broke without being closed, after a network failure for example, and until it does, it rejects the new connection of
-the same ID.</p>
+the same ID. Its pings find such a connection within 30 seconds, see <a href="../../reference/api/#websocket">Websocket</a>.</p>
 <h2 id="the-events-it-missed">The events it missed<a class="headerlink" href="#the-events-it-missed" title="Permanent link">&para;</a></h2>
 <p>barcode-server starts to keep events for an ID when that ID connects for the first time. Scans before that aren't
 kept.</p>
@@ -1314,8 +1315,9 @@ scans adds <code>Drop-Event-Queue</code> when it connects; the queue of its ID i
 when barcode-server itself restarts: the queues are
 kept in memory only.</p>
 <h2 id="recognize-an-event-twice">Recognize an event twice<a class="headerlink" href="#recognize-an-event-twice" title="Permanent link">&para;</a></h2>
-<p>The <code>id</code> of an event is the same in every delivery, so a program that has to be sure not to count a scan twice keeps
-the IDs it has seen. A scan of the same barcode twice is two events with different IDs.</p>
+<p>An event can arrive twice: when the connection closes while barcode-server sends an event, it sends that event again
+after the reconnect. The <code>id</code> of an event is the same in every delivery, so a program that has to be sure not to count
+a scan twice keeps the IDs it has seen. A scan of the same barcode twice is two events with different IDs.</p>
 
 
 

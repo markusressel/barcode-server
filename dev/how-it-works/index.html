@@ -1232,7 +1232,7 @@ barcode-server (the option <code>id</code>), so that a receiver can tell several
 <p>Each receiver has a queue of its own. Its events go out one at a time, in the order of the scans. If one can't be
 delivered (the web server answers with an error, the broker is down), barcode-server waits a moment and tries the same
 event again, and the events behind it wait. An event that is still undelivered after a while (two hours by default) is
-dropped when its turn comes. The <a href="../configuration/#delivery">configuration</a> sets both times.</p>
+dropped. The <a href="../configuration/#delivery">configuration</a> sets both times.</p>
 <p>A websocket client names itself with a <code>Client-ID</code>. barcode-server keeps the queue of that ID when the client
 disconnects, and keeps adding new events to it. When a client with the same ID connects again, it receives the events
 it missed, unless they have been dropped meanwhile or the client asks to drop them

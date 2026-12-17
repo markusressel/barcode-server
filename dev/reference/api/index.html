@@ -1269,8 +1269,8 @@
 <p>Other answers:</p>
 <ul>
 <li><code>400 Bad Request</code> for a plain <code>GET /</code> without a websocket upgrade.</li>
-<li><code>500 Internal Server Error</code> for any other path or method, <code>GET /foo</code> or <code>POST /devices</code> for example, and for a
-  second connection of a connected <code>Client-ID</code> that comes as a query parameter (as a header, it gets <code>400</code>).</li>
+<li><code>404 Not Found</code> for any other path, <code>GET /foo</code> for example, and <code>405 Method Not Allowed</code> for another method on one
+  of the paths above, <code>POST /devices</code> for example. These answers need neither a token nor a <code>Client-ID</code>.</li>
 </ul>
 <p>There is no TLS: the addresses start with <code>http://</code> and <code>ws://</code>. For TLS, put a reverse proxy in front of it that
 passes on the websocket and the headers below.</p>
@@ -1314,8 +1314,12 @@ with the same ID first receives the events it missed, oldest first, unless they 
 <li>Any other text: barcode-server answers with a text message, the same text and <code>/answer</code>: <code>ping</code> gets
   <code>ping/answer</code>. The events are binary messages, so a client tells the two apart by the type of the message.</li>
 </ul>
-<p>barcode-server doesn't send pings. It notices a connection that broke without being closed only when a delivery to
-it fails; until then, the <code>Client-ID</code> counts as connected.</p>
+<p>barcode-server sends a websocket ping when the client has sent nothing for 20 seconds, and closes the connection if
+no pong comes back within 10 seconds. Websocket libraries answer pings on their own. So a connection that broke
+without being closed, after a network failure for example, is closed after 30 seconds at most, and its <code>Client-ID</code>
+can connect again. Events sent into such a connection before it is closed count as delivered and are lost.</p>
+<p>If the connection closes while an event is being sent, that event stays first in the queue and is sent again when the
+client reconnects. The client may then receive it twice: the <code>id</code> of the event is the same both times.</p>
 <h2 id="devices">Devices<a class="headerlink" href="#devices" title="Permanent link">&para;</a></h2>
 <p><code>GET /devices</code> lists the scanners barcode-server found at its last search (it searches once a second), as JSON:</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Client-ID: curl"</span><span class="w"> </span>http://127.0.0.1:9654/devices
