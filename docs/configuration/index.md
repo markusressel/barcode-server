@@ -143,7 +143,8 @@ Every receiver has a queue of its own, see [How it works](../how-it-works.md#pas
 
 `drop_event_queue_after`
 :   How old an event may be, counted from the scan, before it is dropped instead of delivered. barcode-server checks
-    this when the event's turn comes in its queue. Default: `2h`.
+    this when the event's turn comes in its queue and whenever a new event is added to the queue, so the queue of a
+    websocket client that doesn't come back holds the events of this time span at most. Default: `2h`.
 
 Both are durations: a number with a unit, such as `90s`, `5m`, `1h30m`, `2h` or `1d`, or a time such as `2:00:00`.
 A number without a unit is an error.

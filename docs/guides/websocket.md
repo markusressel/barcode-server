@@ -9,8 +9,8 @@ A program names itself with a `Client-ID`, any text of its choice: `kitchen-disp
 stores. barcode-server keeps the events of that ID while the program is away, so:
 
 - Use the same ID every time the program connects. An ID that changes at each start leaves the queue of the old one
-  behind. barcode-server keeps adding every new event to it, in memory, until barcode-server restarts: such a queue
-  is never trimmed.
+  behind. barcode-server keeps adding every new event to it, in memory, and drops the events in it once they are older
+  than [`drop_event_queue_after`](../configuration/index.md#delivery), two hours by default.
 - Give each program its own ID. While one connection with an ID is open, barcode-server rejects a second one with
   `400 Bad Request`, and also a request to `/devices` with that ID: use another ID for those.
 
@@ -41,8 +41,9 @@ The messages are binary websocket messages that contain UTF-8 text. Python's `js
 In a browser, set `socket.binaryType = "arraybuffer"` and decode `event.data` with `new TextDecoder().decode()`
 before `JSON.parse()`.
 
-barcode-server sends nothing else on its own, also no pings. If the client sends text, barcode-server answers with
-text, see [Websocket](../reference/api.md#websocket); the events are the binary messages.
+barcode-server sends nothing else on its own, except a websocket ping when the client has been silent for 20
+seconds; websocat and websocket libraries answer it on their own. If the client sends text, barcode-server answers
+with text, see [Websocket](../reference/api.md#websocket); the events are the binary messages.
 
 ## A program that reconnects
 
@@ -81,7 +82,7 @@ Stop the program, scan a barcode, and start it again: it receives the scan it mi
 
 The program also waits and tries again on `400 Bad Request`. barcode-server doesn't notice at once that a connection
 broke without being closed, after a network failure for example, and until it does, it rejects the new connection of
-the same ID.
+the same ID. Its pings find such a connection within 30 seconds, see [Websocket](../reference/api.md#websocket).
 
 ## The events it missed
 
@@ -102,5 +103,6 @@ kept in memory only.
 
 ## Recognize an event twice
 
-The `id` of an event is the same in every delivery, so a program that has to be sure not to count a scan twice keeps
-the IDs it has seen. A scan of the same barcode twice is two events with different IDs.
+An event can arrive twice: when the connection closes while barcode-server sends an event, it sends that event again
+after the reconnect. The `id` of an event is the same in every delivery, so a program that has to be sure not to count
+a scan twice keeps the IDs it has seen. A scan of the same barcode twice is two events with different IDs.
