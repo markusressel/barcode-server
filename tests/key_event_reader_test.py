@@ -165,3 +165,85 @@ class KeyEventReaderTest(TestBase):
 
         # THEN
         self.assertEqual(expected, line)
+
+    def _read(self, input_events: List[InputEvent]) -> str:
+        under_test = KeyEventReader()
+        input_device = Mock()
+        input_device.read_loop = self.fake_input_loop(input_events)
+        return under_test.read_line(input_device)
+
+    def _press(self, keycode: str, states=(KeyEvent.key_down, KeyEvent.key_up)) -> List[InputEvent]:
+        return [self.mock_input_event(keycode=keycode, keystate=state) for state in states]
+
+    async def test_backspace_removes_one_character(self):
+        # GIVEN
+        input_events = self.generate_input_event_sequence("12", finish_line=False) \
+                       + self._press("KEY_BACKSPACE") \
+                       + self.generate_input_event_sequence("3")
+
+        # WHEN
+        line = self._read(input_events)
+
+        # THEN
+        self.assertEqual("13", line)
+
+    async def test_backspace_hold_is_ignored(self):
+        # GIVEN
+        input_events = self.generate_input_event_sequence("123", finish_line=False) \
+                       + self._press("KEY_BACKSPACE",
+                                     states=(KeyEvent.key_down, KeyEvent.key_hold, KeyEvent.key_hold, KeyEvent.key_up)) \
+                       + self.generate_input_event_sequence("4")
+
+        # WHEN
+        line = self._read(input_events)
+
+        # THEN
+        self.assertEqual("124", line)
+
+    async def test_keys_that_are_no_characters_add_nothing(self):
+        # GIVEN
+        input_events = self.generate_input_event_sequence("1", finish_line=False)
+        for keycode in ["KEY_TAB", "KEY_LEFTCTRL", "KEY_CAPSLOCK", "KEY_F1", "KEY_ESC", "KEY_UP"]:
+            input_events += self._press(keycode)
+        # also while Shift is held
+        input_events += [self.mock_input_event(keycode="KEY_LEFTSHIFT", keystate=KeyEvent.key_down)] \
+                        + self._press("KEY_TAB") \
+                        + self._press("KEY_A") \
+                        + [self.mock_input_event(keycode="KEY_LEFTSHIFT", keystate=KeyEvent.key_up)]
+        input_events += self.generate_input_event_sequence("2")
+
+        # WHEN
+        line = self._read(input_events)
+
+        # THEN
+        self.assertEqual("1A2", line)
+
+    async def test_letters_and_shifted_symbols(self):
+        # GIVEN
+        input_events = self._press("KEY_A") + self._press("KEY_Z") + self._press("KEY_SPACE") \
+                       + [self.mock_input_event(keycode="KEY_RIGHTSHIFT", keystate=KeyEvent.key_down)] \
+                       + self._press("KEY_B") + self._press("KEY_1") + self._press("KEY_MINUS") \
+                       + self._press("KEY_SLASH") + self._press("KEY_LEFTBRACE") \
+                       + [self.mock_input_event(keycode="KEY_RIGHTSHIFT", keystate=KeyEvent.key_up)] \
+                       + self._press("KEY_GRAVE") + self._press("KEY_DOWN") \
+                       + self.generate_input_event_sequence("")
+
+        # WHEN
+        line = self._read(input_events)
+
+        # THEN
+        self.assertEqual("az B!_?{`\n", line)
+
+    async def test_alt_code(self):
+        # GIVEN: Alt + 6 5 is "A", an unknown key while Alt is held adds nothing
+        input_events = self.generate_input_event_sequence("1", finish_line=False) \
+                       + [self.mock_input_event(keycode="KEY_LEFTALT", keystate=KeyEvent.key_down)] \
+                       + self._press("KEY_KP6") + self._press("KEY_TAB") + self._press("KEY_KP5") \
+                       + [self.mock_input_event(keycode="KEY_LEFTALT", keystate=KeyEvent.key_up)] \
+                       + self.generate_input_event_sequence("2")
+
+        # WHEN
+        line = self._read(input_events)
+
+        # THEN
+        self.assertEqual("1A2", line)

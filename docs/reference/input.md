@@ -14,10 +14,10 @@ most scanners has a barcode that does that.
 |---|---|
 | ++enter++, ++num-enter++ | Ends the barcode, when the key is released. An empty barcode is ignored. |
 | ++shift++ (left or right) | While held: upper case letters, and the symbols of the US layout, see below. |
-| ++backspace++ | Removes the last character, both when the key goes down and when it is released: one press removes two characters. |
+| ++backspace++ | Removes the last character when the key goes down. A key held down removes one character. |
 | ++alt++ and digits | An Alt code: hold ++alt++, type the decimal code of an ASCII character, release ++alt++. ++alt++ and `65` is `A`. Only the codes 16 to 127 work; others give no character or a wrong one. |
 
-++caps-lock++ doesn't change the case; it adds the word `capslock` to the barcode, see [Other keys](#other-keys).
+++caps-lock++ doesn't change the case, and adds nothing, see [Other keys](#other-keys).
 
 ## Characters
 
@@ -48,7 +48,7 @@ A character is added when its key goes down; a key held down adds it once.
 
 ## Other keys
 
-Any other key adds its Linux key name without the `KEY_` in front, in lower case (upper case while Shift is held), and logs a warning
-"Unhandled Keycode". ++tab++ adds `tab`, ++ctrl++ adds `leftctrl`, ++caps-lock++ adds `capslock`. If barcodes arrive
-with such words in them, the scanner sends keys barcode-server doesn't expect: set it to send plain characters and
-Enter only.
+Any other key, ++tab++, ++ctrl++, ++caps-lock++ or ++f1++ for example, adds nothing to the barcode, and logs a warning
+"Unhandled Keycode" with its Linux key name, `KEY_TAB` for example. If barcodes arrive with characters missing and
+the log shows such warnings, the scanner sends keys barcode-server doesn't expect: set it to send plain characters
+and Enter only.
