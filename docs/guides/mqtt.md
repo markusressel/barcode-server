@@ -3,11 +3,10 @@
 This guide makes barcode-server publish every scan to an MQTT broker, such as Mosquitto, where any number of programs
 can subscribe to it: a home automation system, a script, a dashboard.
 
-!!! warning "Broken in the Docker image 2.5.1"
-    The Docker images `v2.5.1` and `latest`, which is built from `master`, contain a wrong version of the MQTT
-    library: every delivery fails, and the log repeats
-    `TypeError: Client.__init__() got an unexpected keyword argument 'hostname'`. barcode-server installed with pip
-    isn't affected; the image `v2.4.2` contains the right library.
+!!! note "Broken in the Docker image `v2.5.1`"
+    The Docker image `v2.5.1` contains a wrong version of the MQTT library: every delivery fails, and the log repeats
+    `TypeError: Client.__init__() got an unexpected keyword argument 'hostname'`. The next release fixes it.
+    barcode-server installed with pip isn't affected; the image `v2.4.2` contains the right library.
 
 ## Configure the broker
 
