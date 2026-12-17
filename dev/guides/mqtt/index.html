@@ -1196,12 +1196,11 @@
 <h1 id="publish-scans-to-mqtt">Publish scans to MQTT<a class="headerlink" href="#publish-scans-to-mqtt" title="Permanent link">&para;</a></h1>
 <p>This guide makes barcode-server publish every scan to an MQTT broker, such as Mosquitto, where any number of programs
 can subscribe to it: a home automation system, a script, a dashboard.</p>
-<div class="admonition warning">
-<p class="admonition-title">Broken in the Docker image 2.5.1</p>
-<p>The Docker images <code>v2.5.1</code> and <code>latest</code>, which is built from <code>master</code>, contain a wrong version of the MQTT
-library: every delivery fails, and the log repeats
-<code>TypeError: Client.__init__() got an unexpected keyword argument 'hostname'</code>. barcode-server installed with pip
-isn't affected; the image <code>v2.4.2</code> contains the right library.</p>
+<div class="admonition note">
+<p class="admonition-title">Broken in the Docker image <code>v2.5.1</code></p>
+<p>The Docker image <code>v2.5.1</code> contains a wrong version of the MQTT library: every delivery fails, and the log repeats
+<code>TypeError: Client.__init__() got an unexpected keyword argument 'hostname'</code>. The next release fixes it.
+barcode-server installed with pip isn't affected; the image <code>v2.4.2</code> contains the right library.</p>
 </div>
 <h2 id="configure-the-broker">Configure the broker<a class="headerlink" href="#configure-the-broker" title="Permanent link">&para;</a></h2>
 <p>Add the broker to the <a href="../../configuration/#mqtt">configuration</a>:</p>
