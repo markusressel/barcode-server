@@ -10,8 +10,8 @@ barcode-server listens on `127.0.0.1:9654` by default (options `server.host` and
 Other answers:
 
 - `400 Bad Request` for a plain `GET /` without a websocket upgrade.
-- `500 Internal Server Error` for any other path or method, `GET /foo` or `POST /devices` for example, and for a
-  second connection of a connected `Client-ID` that comes as a query parameter (as a header, it gets `400`).
+- `404 Not Found` for any other path, `GET /foo` for example, and `405 Method Not Allowed` for another method on one
+  of the paths above, `POST /devices` for example. These answers need neither a token nor a `Client-ID`.
 
 There is no TLS: the addresses start with `http://` and `ws://`. For TLS, put a reverse proxy in front of it that
 passes on the websocket and the headers below.
@@ -70,8 +70,13 @@ The client can send text messages too:
 - Any other text: barcode-server answers with a text message, the same text and `/answer`: `ping` gets
   `ping/answer`. The events are binary messages, so a client tells the two apart by the type of the message.
 
-barcode-server doesn't send pings. It notices a connection that broke without being closed only when a delivery to
-it fails; until then, the `Client-ID` counts as connected.
+barcode-server sends a websocket ping when the client has sent nothing for 20 seconds, and closes the connection if
+no pong comes back within 10 seconds. Websocket libraries answer pings on their own. So a connection that broke
+without being closed, after a network failure for example, is closed after 30 seconds at most, and its `Client-ID`
+can connect again. Events sent into such a connection before it is closed count as delivered and are lost.
+
+If the connection closes while an event is being sent, that event stays first in the queue and is sent again when the
+client reconnects. The client may then receive it twice: the `id` of the event is the same both times.
 
 ## Devices
 
@@ -82,7 +87,7 @@ curl -H "Client-ID: curl" http://127.0.0.1:9654/devices
 ```
 
 ```json
-[{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":" ffff","productId":" 035"}]
+[{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":"ffff","productId":"0035"}]
 ```
 
 Each scanner has the fields of `device` in an [event](#events). The barcodes themselves only come as events.
@@ -99,8 +104,8 @@ An event is one scan:
   "device": {
     "name": "BARCODE SCANNER BARCODE SCANNER",
     "path": "/dev/input/event3",
-    "vendorId": " ffff",
-    "productId": " 035"
+    "vendorId": "ffff",
+    "productId": "0035"
   },
   "barcode": "4250168519463"
 }
@@ -120,12 +125,14 @@ An event is one scan:
     knows, UTC for example.
 
 `device.name`, `device.path`
-:   The name of the scanner and its input device.
+:   The name of the scanner and its input device. When `device_paths` names the scanner, the path is the one written
+    there, a link like `/dev/input/barcode_scanner` for example, also when a pattern of `devices` matches its name
+    too.
 
 `device.vendorId`, `device.productId`
-:   The USB vendor and product IDs of the scanner, as hexadecimal numbers. They start with a space and have at least
-    three digits: `" 035"` is `0035`. Read them as hexadecimal numbers, which skips the space (`int(" 035", 16)` is
-    53 in Python), rather than comparing the text.
+:   The USB vendor and product IDs of the scanner, as four hexadecimal digits in lower case: `"0035"` is the product
+    ID 0x35. Versions up to 2.5.1 wrote a space in front and left out the first zero (`" 035"`, `" ffff"`); a receiver
+    that reads them as hexadecimal numbers (`int("0035", 16)` is 53 in Python) works with both.
 
 `barcode`
 :   The text the scanner typed, without the Enter at its end, as described in [Scanner input](input.md).

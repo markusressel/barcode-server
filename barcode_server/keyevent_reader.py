@@ -100,15 +100,19 @@ class KeyEventReader:
                     self._line += character
 
         elif code == "KEY_BACKSPACE":
-            self._line = self._line[:-1]
+            # like a character: once per press, a held key doesn't repeat
+            if state == KeyEvent.key_down:
+                self._line = self._line[:-1]
         elif state == KeyEvent.key_down:
             character = self._code_to_character(code)
+            if character is None:
+                # not a character (Tab, Ctrl, F1, ...): adds nothing
+                return False
             if self._alt:
                 self._unicode_number_input_buffer += character
             else:
-                if character is not None and not self._alt:
-                    # append the current character
-                    self._line += character
+                # append the current character
+                self._line += character
 
         return False
 
@@ -162,9 +166,9 @@ class KeyEventReader:
             character = '`'
 
         if character is None:
-            character = code[4:]
-            if len(character) > 1:
-                LOGGER.warning(f"Unhandled Keycode: {code}")
+            # a key that isn't a character (Tab, Ctrl, F1, ...) adds nothing
+            LOGGER.warning(f"Unhandled Keycode: {code}")
+            return None
 
         if self._shift or self._caps:
             character = character.upper()

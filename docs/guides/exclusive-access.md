@@ -71,8 +71,8 @@ barcode_server:
     barcode-server, which looks at the path every second, then reads that device and grabs it. Plug the scanner in
     before other devices, or remove the link after you unplug it: `sudo rm /dev/input/barcode_scanner`.
 
-Remove a pattern in `devices` that matches the same scanner: barcode-server would see it twice, by its link and by its
-name, and the second reader would fail to grab it and log an error every second.
+A pattern in `devices` that matches the same scanner does no harm: barcode-server reads a device once, by its link,
+also when it finds it by its name too. The events then carry the link as `device.path`.
 
 The rule comes from answers on
 [Server Fault](https://serverfault.com/questions/385260/bind-usb-keyboard-exclusively-to-specific-application/976557#976557)
