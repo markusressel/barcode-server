@@ -65,3 +65,11 @@ request and MQTT are, but meets barcode-server for the first time. On a page:
   read), not in this file or the README. Don't describe what barcode-server might do. Describe what it does, also
   where that is a bug, until the bug is fixed.
 - A warning goes above the command it warns about, not below it.
+
+## Releases
+
+`releasekit release publish X.Y.Z` (see `releasekit.toml`) creates the GitHub release, which creates the tag
+`vX.Y.Z`; the tag publishes the package to PyPI, the Docker image `markusressel/barcode-server:vX.Y.Z` and the
+documentation of the version. The release notes are written once per release from the merged pull requests
+(`releasekit release changes`), so write the title and description of a pull request for users, with upgrade notes
+for anything users have to change after updating.

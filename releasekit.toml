@@ -1,0 +1,15 @@
+# Releases with releasekit, the maintainer's release tool: `releasekit release publish X.Y.Z` creates the GitHub
+# release, which creates the tag vX.Y.Z. The tag starts the workflows that publish the package to PyPI, the Docker
+# image and the documentation of the version.
+
+[project]
+default_branch = "master"
+tag = "v{version}"
+
+[release]
+commit_message = "Release {version}"
+version_files = [{ path = "pyproject.toml", pattern = '^version = "(.*)"$' }]
+# publish waits for the upload to PyPI
+workflow = "python_publish.yaml"
+docs_url = "https://markusressel.github.io/barcode-server/{version}/"
+install = "**Install or update:** `pip install --upgrade barcode-server=={version}`, or the Docker image `markusressel/barcode-server:{tag}`."

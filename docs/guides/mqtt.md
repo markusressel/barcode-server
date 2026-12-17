@@ -5,7 +5,7 @@ can subscribe to it: a home automation system, a script, a dashboard.
 
 !!! note "Broken in the Docker image `v2.5.1`"
     The Docker image `v2.5.1` contains a wrong version of the MQTT library: every delivery fails, and the log repeats
-    `TypeError: Client.__init__() got an unexpected keyword argument 'hostname'`. The next release fixes it.
+    `TypeError: Client.__init__() got an unexpected keyword argument 'hostname'`. `v3.0.0` fixes it.
     barcode-server installed with pip isn't affected; the image `v2.4.2` contains the right library.
 
 ## Configure the broker
