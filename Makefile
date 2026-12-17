@@ -1,15 +1,15 @@
-PROJECT=barcode_server
+# This Makefile is a proxy for the Justfile: `make <target>` runs `just <target>`.
 
-docker-image:
-	docker build . --file Dockerfile --tag markusressel/barcode-server:latest --no-cache
+.PHONY: default
+default:
+	@just --list
 
-docker-latest:
-	docker build . --file Dockerfile --tag markusressel/barcode-server:latest
+# make doesn't try to rebuild this file through the rule below
+Makefile: ;
 
-build:
-	git stash
-	python setup.py sdist
-	- git stash pop
+# FORCE: also for targets named like a file or folder of the repository (docs)
+.PHONY: FORCE
+FORCE:
 
-test:
-	poetry run pytest
+%: FORCE
+	@just $@
