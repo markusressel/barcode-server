@@ -25,6 +25,13 @@ class HttpNotifier(BarcodeNotifier):
     async def _send_event(self, event: BarcodeEvent):
         json = barcode_event_to_json(self.config.INSTANCE_ID.value, event)
         async with aiohttp.ClientSession() as session:
-            async with session.request(self.method, self.url, headers=self.headers, data=json) as resp:
-                resp.raise_for_status()
+            # a redirected POST would arrive as a GET without the event, so redirects are not followed
+            async with session.request(self.method, self.url, headers=self.headers, data=json,
+                                       allow_redirects=False) as resp:
+                if not 200 <= resp.status < 300:
+                    location = resp.headers.get("Location")
+                    raise aiohttp.ClientResponseError(
+                        resp.request_info, resp.history, status=resp.status, headers=resp.headers,
+                        message=f"{resp.reason}" + (f" (redirect to {location})" if location else ""),
+                    )
             LOGGER.debug(f"Notified {self.url}: {event.barcode}")
