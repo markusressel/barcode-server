@@ -1300,7 +1300,8 @@ value of the YAML file. The <a href="../guides/docker/">Docker image</a> starts 
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9654</span>
 </span></code></pre></div>
 <p><code>barcode-server config</code> shows the configuration barcode-server ends up with, see <a href="../reference/cli/">Commands</a>.
-A changed file takes effect at the next start.</p>
+A changed file takes effect at the next start. An invalid value, such as a port of <code>70000</code>, stops barcode-server at the
+start with an error that names the option.</p>
 <h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
 <p>Each option is also an environment variable: its path in the file, joined with <code>_</code>, in upper case.
 <code>barcode_server.server.port</code> is <code>BARCODE_SERVER_SERVER_PORT</code>, <code>barcode_server.mqtt.host</code> is
@@ -1343,7 +1344,7 @@ doesn't exist is skipped with a warning in the log, every second, until it exist
 this computer only; <code>0.0.0.0</code> accepts them on every network interface. In Docker, see
 <a href="../guides/docker/#reach-it-from-outside-the-container">Run it in Docker</a>.</dd>
 <dt><code>server.port</code></dt>
-<dd>The port of the server API, from 1 to 65534. Default: <code>9654</code>.</dd>
+<dd>The port of the server API, from 1 to 65535. Default: <code>9654</code>.</dd>
 <dt><code>server.api_token</code></dt>
 <dd>A token that every request and websocket client has to show, see
 <a href="../reference/api/#authorization">Authorization</a>. Default: none, so no token is needed. Make up a long random
@@ -1374,8 +1375,9 @@ A number without a unit is an error.</p>
 <dd>The method of the request: <code>GET</code>, <code>POST</code>, <code>PUT</code> or <code>PATCH</code>, in upper case. Default: <code>POST</code>.</dd>
 <dt><code>http.headers</code></dt>
 <dd>
-<p>A list of headers to send with each request, each as <code>Name: value</code>. An item without <code>:</code> stops barcode-server at
-the start with an <code>IndexError</code>. Default: none.</p>
+<p>A list of headers to send with each request, each as <code>Name: value</code>. An item without a name before a <code>:</code>
+is an invalid value. <code>barcode-server config</code> shows the list as <code>_REDACTED_</code>, because headers often carry a token.
+Default: none.</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">headers</span><span class="p">:</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Content-Type:</span><span class="nv"> </span><span class="s">application/json"</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Authorization:</span><span class="nv"> </span><span class="s">Bearer</span><span class="nv"> </span><span class="s">0123456789abcdef"</span>
@@ -1388,7 +1390,7 @@ the start with an <code>IndexError</code>. Default: none.</p>
 <dt><code>mqtt.host</code></dt>
 <dd>The host name or address of the broker. Default: none, so nothing is published.</dd>
 <dt><code>mqtt.port</code></dt>
-<dd>The port of the broker, from 1 to 65534. Default: <code>1883</code>.</dd>
+<dd>The port of the broker, from 1 to 65535. Default: <code>1883</code>.</dd>
 <dt><code>mqtt.client_id</code></dt>
 <dd>The client ID barcode-server gives the broker. Several barcode-servers on one broker need different IDs. Default:
 <code>barcode-server</code>.</dd>
@@ -1398,7 +1400,7 @@ the start with an <code>IndexError</code>. Default: none.</p>
 <dd>The topic the events are published to. Default: <code>barcode-server/barcode</code>.</dd>
 <dt><code>mqtt.qos</code></dt>
 <dd>The MQTT quality of service of the messages: <code>0</code> (at most once), <code>1</code> (at least once) or <code>2</code> (exactly once).
-barcode-server doesn't check the value: any other number makes every delivery fail. Default: <code>2</code>.</dd>
+Any other number is an invalid value. Default: <code>2</code>.</dd>
 <dt><code>mqtt.retain</code></dt>
 <dd>Whether the broker keeps the last event of the topic and hands it to clients that subscribe later.
 <code>true</code>, <code>yes</code>, <code>y</code>, <code>t</code> and <code>1</code> turn it on, <code>false</code>, <code>no</code>, <code>n</code>, <code>f</code> and <code>0</code> off. Default: <code>false</code>.</dd>
@@ -1406,14 +1408,13 @@ barcode-server doesn't check the value: any other number makes every delivery fa
 <h2 id="other-options">Other options<a class="headerlink" href="#other-options" title="Permanent link">&para;</a></h2>
 <dl>
 <dt><code>id</code></dt>
-<dd>The name of this barcode-server, sent with every event as <code>serverId</code>. Use letters, digits and <code>. _ - + / #</code>.
-Default: a random UUID, a new one at each start; set it if a receiver needs to tell barcode-servers
-apart.</dd>
+<dd>The name of this barcode-server, sent with every event as <code>serverId</code>. Use letters, digits and <code>. _ - + / #</code>;
+any other character is an invalid value. Default: a random UUID, a new one at each start; set it if a receiver
+needs to tell barcode-servers apart.</dd>
 <dt><code>log_level</code></dt>
-<dd>How much barcode-server logs: <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code> (or <code>WARN</code>), <code>ERROR</code> or <code>FATAL</code>, upper or lower case. <code>DEBUG</code> also
-logs the websocket clients that connect and leave, and every delivery of an HTTP request or MQTT message.
-<code>CRITICAL</code> is rejected as an invalid value. Default:
-<code>INFO</code>.</dd>
+<dd>How much barcode-server logs: <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code> (or <code>WARN</code>), <code>ERROR</code> or <code>CRITICAL</code> (or <code>FATAL</code>), upper
+or lower case. <code>DEBUG</code> also logs the websocket clients that connect and leave, and every delivery of an HTTP
+request or MQTT message. Default: <code>INFO</code>.</dd>
 <dt><code>stats.port</code></dt>
 <dd>The port of the <a href="../reference/metrics/">metrics</a> for Prometheus. They are served on every network interface
 and can't be turned off. Default: <code>8000</code>.</dd>

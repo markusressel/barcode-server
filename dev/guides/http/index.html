@@ -1247,8 +1247,8 @@ some web frameworks then don't parse the body as JSON.</p>
 <p>The event is always in the body, also with <code>GET</code>, never in the URL. Many web servers ignore the body of a <code>GET</code>
 request, so prefer <code>POST</code>.</p>
 <h2 id="when-the-web-server-fails">When the web server fails<a class="headerlink" href="#when-the-web-server-fails" title="Permanent link">&para;</a></h2>
-<p>barcode-server counts an answer with a status below 400 as delivered. A status of 400 or above, a connection error
-or a timeout is a failure (30 seconds to connect, five minutes for the whole request): it waits <a href="../../configuration/#delivery"><code>retry_interval</code></a>, two
+<p>barcode-server counts an answer with a 2xx status as delivered. Any other status, a connection error or a
+timeout is a failure (30 seconds to connect, five minutes for the whole request): it waits <a href="../../configuration/#delivery"><code>retry_interval</code></a>, two
 seconds by default, and sends the same event again. The log shows each failure with its error. Once the event is older
 than <code>drop_event_queue_after</code>, two hours by default, barcode-server drops it without a message in the log; the events
 behind it are probably just as old by then, and go the same way.</p>
@@ -1258,9 +1258,9 @@ behind it are probably just as old by then, and go the same way.</p>
   hours. Answer with a 2xx status for every event you received, also one you don't want.</li>
 <li>A retried event has the same <code>id</code>: the web server can recognize one it already processed.</li>
 </ul>
-<p>barcode-server follows redirects. A <code>POST</code> that is redirected with <code>301</code>, <code>302</code> or <code>303</code> arrives at the new address
-as a <code>GET</code> without the event, and still counts as delivered: give <code>http.url</code> the final address, with <code>https://</code> and
-the right trailing slash.</p>
+<p>barcode-server doesn't follow redirects: an answer with a 3xx status, such as <code>301 Moved Permanently</code>, is a failure
+too, and the log shows the address it points to. Give <code>http.url</code> the final address, with <code>https://</code> and the right
+trailing slash.</p>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <p>A small receiver that prints each request, to see what barcode-server sends. Save it as <code>receiver.py</code> and start it
 with <code>python3 receiver.py</code>:</p>

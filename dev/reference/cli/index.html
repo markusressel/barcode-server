@@ -1194,7 +1194,7 @@ doesn't: barcode-server keeps looking for it.</p>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="go">retry_interval = "0:00:02"</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="go">[barcode_server.http]</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="go">headers = []</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="go">headers = "_REDACTED_"</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="go">method = "POST"</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="go">[barcode_server.mqtt]</span>
@@ -1213,9 +1213,9 @@ doesn't: barcode-server keeps looking for it.</p>
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="go">[barcode_server.stats]</span>
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="go">port = 8000</span>
 </span></code></pre></div>
-<p>Options without a value, such as <code>http.url</code> here, are left out. <code>server.host</code>, <code>server.api_token</code> and
-<code>mqtt.password</code> always show as <code>_REDACTED_</code>, set or not. Everything else shows as it is, <code>http.headers</code> too: remove
-an <code>Authorization</code> header or a token in <code>http.url</code> before you share the output. An invalid configuration ends
+<p>Options without a value, such as <code>http.url</code> here, are left out. <code>server.host</code>, <code>server.api_token</code>,
+<code>mqtt.password</code> and <code>http.headers</code> always show as <code>_REDACTED_</code>, set or not. Everything else shows as it is: remove
+a token in <code>http.url</code> before you share the output. An invalid configuration ends
 the command with the error that <code>barcode-server run</code> would show.</p>
 
 
