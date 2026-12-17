@@ -23,20 +23,29 @@ starts.
     needs a restart of the container. If scanners come and go, run barcode-server
     [without Docker](../getting-started/install.md#with-pip).
 
-Inside the container, barcode-server runs as the user and group IDs of the variables `PUID` and `PGID`, through
-`sudo`. That only works with IDs that exist in the image, and the image has no group `input`. Its default, `1000`,
-doesn't exist there: the container ends at once with `sudo: unknown user #1000`.
+Inside the container, barcode-server runs as the user ID of the variable `PUID` and the group ID of `PGID`, both
+`1000` by default. Any number works; it doesn't need to exist in the image. The input devices belong to the group
+`input` of the host (see [Install](../getting-started/install.md#allow-it-to-read-the-scanners)), so set `PGID` to its number on the host,
+which `getent group input` shows in its third field:
 
-So set both to `0`. barcode-server then runs as root inside the container, which can read the input devices it was
-given:
-
-```shell
--e PUID=0 -e PGID=0
+```console
+$ getent group input
+input:x:994:
 ```
 
-!!! warning "barcode-server runs as root in the container"
-    It is root only inside the container, but that root can use every device passed with `--device`. Pass only
-    `/dev/input`.
+```shell
+-e PUID=1000 -e PGID=994
+```
+
+`PUID` doesn't matter for the input devices, but it has to be able to read the configuration file you mount below; the
+first user on most hosts has the ID `1000`. Any user ID other than `0` keeps barcode-server from running as root in
+the container. Groups added with `--group-add` stay groups of barcode-server too.
+
+!!! note "Images up to `v2.5.1`"
+    The images up to `v2.5.1` accept only IDs that exist in the image, and the image has no group `input`. With the
+    default `1000`, the container ends at once with `sudo: unknown user #1000`. Run these images with
+    `-e PUID=0 -e PGID=0`: barcode-server then runs as root inside the container, which can read the input devices it
+    was given.
 
 ## Start it
 
@@ -56,11 +65,11 @@ barcode_server:
 ```shell
 docker run -d --name barcode-server \
   --device=/dev/input \
-  -e PUID=0 -e PGID=0 \
+  -e PUID=1000 -e PGID=994 \
   -v ~/barcode-server/barcode_server.yaml:/app/barcode_server.yaml:ro \
   -p 9654:9654 \
   --restart unless-stopped \
-  markusressel/barcode-server:v2.5.1
+  markusressel/barcode-server:latest
 ```
 
 `docker logs barcode-server` shows the log, with a "Reading" line for every scanner it found.
@@ -84,10 +93,10 @@ The same with Docker Compose, in `docker-compose.yml` next to `barcode_server.ya
 ```yaml
 services:
   barcode-server:
-    image: markusressel/barcode-server:v2.5.1
+    image: markusressel/barcode-server:latest
     environment:
-      - PUID=0
-      - PGID=0
+      - PUID=1000
+      - PGID=994
     devices:
       - "/dev/input"
     volumes:
@@ -102,8 +111,8 @@ services:
 Arguments after the image name replace `run`:
 
 ```shell
-docker run --rm -e PUID=0 -e PGID=0 -v ~/barcode-server/barcode_server.yaml:/app/barcode_server.yaml:ro \
-  markusressel/barcode-server:v2.5.1 config
+docker run --rm -e PUID=1000 -e PGID=994 -v ~/barcode-server/barcode_server.yaml:/app/barcode_server.yaml:ro \
+  markusressel/barcode-server:latest config
 ```
 
 shows the configuration the container would use, see [Commands](../reference/cli.md#barcode-server-config).
