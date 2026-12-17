@@ -10,8 +10,8 @@ barcode-server listens on `127.0.0.1:9654` by default (options `server.host` and
 Other answers:
 
 - `400 Bad Request` for a plain `GET /` without a websocket upgrade.
-- `500 Internal Server Error` for any other path or method, `GET /foo` or `POST /devices` for example, and for a
-  second connection of a connected `Client-ID` that comes as a query parameter (as a header, it gets `400`).
+- `404 Not Found` for any other path, `GET /foo` for example, and `405 Method Not Allowed` for another method on one
+  of the paths above, `POST /devices` for example. These answers need neither a token nor a `Client-ID`.
 
 There is no TLS: the addresses start with `http://` and `ws://`. For TLS, put a reverse proxy in front of it that
 passes on the websocket and the headers below.
@@ -70,8 +70,13 @@ The client can send text messages too:
 - Any other text: barcode-server answers with a text message, the same text and `/answer`: `ping` gets
   `ping/answer`. The events are binary messages, so a client tells the two apart by the type of the message.
 
-barcode-server doesn't send pings. It notices a connection that broke without being closed only when a delivery to
-it fails; until then, the `Client-ID` counts as connected.
+barcode-server sends a websocket ping when the client has sent nothing for 20 seconds, and closes the connection if
+no pong comes back within 10 seconds. Websocket libraries answer pings on their own. So a connection that broke
+without being closed, after a network failure for example, is closed after 30 seconds at most, and its `Client-ID`
+can connect again. Events sent into such a connection before it is closed count as delivered and are lost.
+
+If the connection closes while an event is being sent, that event stays first in the queue and is sent again when the
+client reconnects. The client may then receive it twice: the `id` of the event is the same both times.
 
 ## Devices
 

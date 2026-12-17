@@ -22,6 +22,9 @@ routes = web.RouteTableDef()
 
 
 class Webserver:
+    # seconds without a message from a websocket client before barcode-server sends a ping;
+    # without a pong within half of it, the connection is closed
+    WEBSOCKET_HEARTBEAT = 20
 
     def __init__(self, config: AppConfig, barcode_reader: BarcodeReader):
         self.config = config
@@ -29,17 +32,22 @@ class Webserver:
         self.port = config.SERVER_PORT.value
 
         self.clients = {}
+        self.websocket_heartbeat = self.WEBSOCKET_HEARTBEAT
 
         self.barcode_reader = barcode_reader
         self.barcode_reader.add_listener(self.on_barcode)
 
-        self.notifiers: Dict[str, BarcodeNotifier] = {}
+        # the HTTP and MQTT notifiers, by name
+        self.push_notifiers: Dict[str, BarcodeNotifier] = {}
+        # the notifiers of the websocket clients, by Client-ID. Separate from the push notifiers,
+        # so a Client-ID like "http" can't take over the HTTP notifier.
+        self.websocket_notifiers: Dict[str, WebsocketNotifier] = {}
         if config.HTTP_URL.value is not None:
             http_notifier = HttpNotifier(
                 config.HTTP_METHOD.value,
                 config.HTTP_URL.value,
                 config.HTTP_HEADERS.value)
-            self.notifiers["http"] = http_notifier
+            self.push_notifiers["http"] = http_notifier
 
         if config.MQTT_HOST.value is not None:
             mqtt_notifier = MQTTNotifier(
@@ -52,13 +60,13 @@ class Webserver:
                 qos=config.MQTT_QOS.value,
                 retain=config.MQTT_RETAIN.value,
             )
-            self.notifiers["mqtt"] = mqtt_notifier
+            self.push_notifiers["mqtt"] = mqtt_notifier
 
     async def start(self):
         # start detecting and reading barcode scanners
         await self.barcode_reader.start()
         # start notifier queue processors
-        for key, notifier in self.notifiers.items():
+        for key, notifier in self.push_notifiers.items():
             LOGGER.debug(f"Starting notifier: {key}")
             await notifier.start()
         LOGGER.info(f"Starting webserver on {self.config.SERVER_HOST.value}:{self.config.SERVER_PORT.value} ...")
@@ -83,6 +91,10 @@ class Webserver:
 
     @middleware
     async def authentication_middleware(self, request, handler):
+        if request.match_info.http_exception is not None:
+            # no route matches the path or method: let aiohttp answer 404 or 405
+            return await handler(request)
+
         error = self._validate_api_token(request)
         if error is not None:
             return error
@@ -93,7 +105,7 @@ class Webserver:
 
         if self.clients.get(client_id, None) is not None:
             LOGGER.warning(
-                f"Rejecting new connection of already connected client {request.headers[Client_Id]}: {request.host}")
+                f"Rejecting new connection of already connected client {client_id}: {request.host}")
             return web.HTTPBadRequest()
 
         return await handler(self, request)
@@ -140,7 +152,7 @@ class Webserver:
         if error is not None:
             return error
 
-        websocket = web.WebSocketResponse()
+        websocket = web.WebSocketResponse(heartbeat=self.websocket_heartbeat)
         await websocket.prepare(request)
 
         self.clients[client_id] = websocket
@@ -149,20 +161,19 @@ class Webserver:
         # TODO: report both the mount of currently connected clients, as well as known client ids
         WEBSOCKET_CLIENT_COUNT.set(active_client_count)
 
-        if client_id not in self.notifiers.keys():
+        if client_id not in self.websocket_notifiers.keys():
             LOGGER.debug(
                 f"New client connected: {client_id} (from {request.host})")
 
             LOGGER.debug(f"Creating new notifier for client id: {client_id}")
             notifier = WebsocketNotifier(websocket)
-            self.notifiers[client_id] = notifier
+            self.websocket_notifiers[client_id] = notifier
         else:
             LOGGER.debug(
                 f"Previously seen client reconnected: {client_id} (from {request.host})")
 
-        notifier = self.notifiers[client_id]
-        if isinstance(notifier, WebsocketNotifier):
-            notifier.websocket = websocket
+        notifier = self.websocket_notifiers[client_id]
+        notifier.websocket = websocket
 
         if Drop_Event_Queue in request.headers.keys() or Drop_Event_Queue in request.rel_url.query.keys():
             LOGGER.debug(f"Dropping event queue for notifier: {client_id}")
@@ -196,7 +207,7 @@ class Webserver:
         return websocket
 
     async def on_barcode(self, event: BarcodeEvent):
-        for key, notifier in self.notifiers.items():
+        for notifier in list(self.push_notifiers.values()) + list(self.websocket_notifiers.values()):
             await notifier.add_event(event)
 
     def count_active_clients(self):

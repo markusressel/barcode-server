@@ -46,7 +46,7 @@ barcode-server passes each event on to every receiver:
 Each receiver has a queue of its own. Its events go out one at a time, in the order of the scans. If one can't be
 delivered (the web server answers with an error, the broker is down), barcode-server waits a moment and tries the same
 event again, and the events behind it wait. An event that is still undelivered after a while (two hours by default) is
-dropped when its turn comes. The [configuration](configuration/index.md#delivery) sets both times.
+dropped. The [configuration](configuration/index.md#delivery) sets both times.
 
 A websocket client names itself with a `Client-ID`. barcode-server keeps the queue of that ID when the client
 disconnects, and keeps adding new events to it. When a client with the same ID connects again, it receives the events
