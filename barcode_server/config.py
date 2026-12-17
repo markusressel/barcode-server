@@ -15,6 +15,7 @@
 import logging
 import re
 import uuid
+from typing import Any, Optional
 
 from container_app_conf import ConfigBase
 from container_app_conf.entry.bool import BoolConfigEntry
@@ -30,6 +31,19 @@ from container_app_conf.source.yaml_source import YamlSource
 from py_range_parse import Range
 
 from barcode_server.const import *
+
+
+class HttpHeaderConfigEntry(StringConfigEntry):
+    """
+    A single HTTP header in the form "Name: value"
+    """
+
+    def _value_to_type(self, value: Any) -> Optional[str]:
+        s = super()._value_to_type(value)
+        name, separator, _ = s.partition(":")
+        if not separator or not name.strip():
+            raise ValueError("A header must have the form 'Name: value'")
+        return s
 
 
 class AppConfig(ConfigBase):
@@ -50,7 +64,7 @@ class AppConfig(ConfigBase):
             CONFIG_NODE_ROOT,
             "log_level"
         ],
-        regex=re.compile(f" {'|'.join(logging._nameToLevel.keys())}", flags=re.IGNORECASE),
+        regex=re.compile(rf"(?:{'|'.join(map(re.escape, logging._nameToLevel.keys()))})\Z", flags=re.IGNORECASE),
         default="INFO",
     )
 
@@ -59,7 +73,7 @@ class AppConfig(ConfigBase):
             CONFIG_NODE_ROOT,
             "id"
         ],
-        regex=re.compile("[0-9a-zA-Z\.\_\-\+\/\#]+"),
+        regex=re.compile(r"[0-9a-zA-Z._\-+/#]+\Z"),
         default=str(uuid.uuid4()),
         required=True
     )
@@ -79,7 +93,7 @@ class AppConfig(ConfigBase):
             CONFIG_NODE_SERVER,
             CONFIG_NODE_PORT
         ],
-        range=Range(1, 65534),
+        range=Range(1, 65535),
         default=DEFAULT_SERVER_PORT)
 
     SERVER_API_TOKEN = StringConfigEntry(
@@ -116,7 +130,7 @@ class AppConfig(ConfigBase):
         ],
         required=True,
         default="POST",
-        regex="GET|POST|PUT|PATCH"
+        regex=r"(?:GET|POST|PUT|PATCH)\Z"
     )
 
     HTTP_URL = StringConfigEntry(
@@ -129,13 +143,15 @@ class AppConfig(ConfigBase):
     )
 
     HTTP_HEADERS = ListConfigEntry(
-        item_type=StringConfigEntry,
+        item_type=HttpHeaderConfigEntry,
         key_path=[
             CONFIG_NODE_ROOT,
             CONFIG_NODE_HTTP,
             "headers"
         ],
-        default=[]
+        default=[],
+        # headers often carry a token, e.g. "Authorization: Bearer ..."
+        secret=True,
     )
 
     MQTT_HOST = StringConfigEntry(
@@ -154,7 +170,7 @@ class AppConfig(ConfigBase):
         ],
         required=True,
         default=1883,
-        range=Range(1, 65534),
+        range=Range(1, 65535),
     )
 
     MQTT_CLIENT_ID = StringConfigEntry(
@@ -200,7 +216,8 @@ class AppConfig(ConfigBase):
             "qos"
         ],
         default=2,
-        required=True
+        required=True,
+        range=Range(0, 2),
     )
 
     MQTT_RETAIN = BoolConfigEntry(

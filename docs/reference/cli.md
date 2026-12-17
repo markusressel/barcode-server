@@ -38,7 +38,7 @@ log_level = "INFO"
 retry_interval = "0:00:02"
 
 [barcode_server.http]
-headers = []
+headers = "_REDACTED_"
 method = "POST"
 
 [barcode_server.mqtt]
@@ -58,7 +58,7 @@ port = 9654
 port = 8000
 ```
 
-Options without a value, such as `http.url` here, are left out. `server.host`, `server.api_token` and
-`mqtt.password` always show as `_REDACTED_`, set or not. Everything else shows as it is, `http.headers` too: remove
-an `Authorization` header or a token in `http.url` before you share the output. An invalid configuration ends
+Options without a value, such as `http.url` here, are left out. `server.host`, `server.api_token`,
+`mqtt.password` and `http.headers` always show as `_REDACTED_`, set or not. Everything else shows as it is: remove
+a token in `http.url` before you share the output. An invalid configuration ends
 the command with the error that `barcode-server run` would show.
