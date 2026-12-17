@@ -25,7 +25,7 @@
 
 <div align="center">
 
-[![asciicast](https://asciinema.org/a/366004.svg)](https://asciinema.org/a/366004)
+[![A recording of barcode-server reading scans, play it on asciinema.org](docs/images/asciicast.svg)](https://asciinema.org/a/366004)
 
 </div>
 
