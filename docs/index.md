@@ -29,8 +29,8 @@ After `barcode-server run`, a program connects to the websocket at `ws://127.0.0
   "device": {
     "name": "BARCODE SCANNER BARCODE SCANNER",
     "path": "/dev/input/event3",
-    "vendorId": " ffff",
-    "productId": " 035"
+    "vendorId": "ffff",
+    "productId": "0035"
   },
   "barcode": "4250168519463"
 }

@@ -78,7 +78,7 @@ websocat "ws://127.0.0.1:9654/?Client-ID=quick-start"
 Every scan arrives as JSON:
 
 ```json
-{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"6c1f1c8e-5d2a-4d5e-9a62-1f2b1a7e9c40","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":" ffff","productId":" 035"},"barcode":"4250168519463"}
+{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"6c1f1c8e-5d2a-4d5e-9a62-1f2b1a7e9c40","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":"ffff","productId":"0035"},"barcode":"4250168519463"}
 ```
 
 ## Documentation

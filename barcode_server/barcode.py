@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -34,8 +35,6 @@ class BarcodeReader:
         self.config = config
         self.devices = {}
         self.listeners = set()
-
-        self._keyevent_reader = KeyEventReader()
 
         self._main_task = None
         self._device_tasks = {}
@@ -90,8 +89,10 @@ class BarcodeReader:
         try:
             # become the sole recipient of all incoming input events
             input_device.grab()
+            # each scanner has its own reader, so that two scanners scanning at once don't mix their keys
+            keyevent_reader = KeyEventReader()
             while True:
-                barcode = await self._read_line(input_device)
+                barcode = await self._read_line(input_device, keyevent_reader)
                 if barcode is not None and len(barcode) > 0:
                     event = BarcodeEvent(input_device, barcode)
                     asyncio.create_task(self._notify_listeners(event))
@@ -124,24 +125,34 @@ class BarcodeReader:
         devices = list(filter(lambda d: any(map(lambda y: y.match(d.name), patterns)), devices))
 
         # add manually defined paths
+        path_devices = []
         for path in paths:
             try:
                 if Path(path).exists():
-                    devices.append(evdev.InputDevice(path))
+                    path_devices.append(evdev.InputDevice(path))
                 else:
                     logging.warning(f"Path doesn't exist: {path}")
             except Exception as e:
                 logging.exception(e)
 
-        for d in devices:
+        # A device can be found more than once: by its name and by a link to it in paths (a udev rule),
+        # or by two entries of paths. Keep the first one, the entries of paths first, so the path
+        # the user configured is the one that is reported.
+        real_paths = set()
+        for d in path_devices + devices:
+            real_path = os.path.realpath(d.path)
+            if real_path in real_paths:
+                continue
+            real_paths.add(real_path)
             result[d.path] = d
 
         return result
 
-    async def _read_line(self, input_device: InputDevice) -> str or None:
+    async def _read_line(self, input_device: InputDevice, keyevent_reader: KeyEventReader) -> str or None:
         """
         Read a single line (ENTER stops input) from the given device
         :param input_device: the device to listen on
+        :param keyevent_reader: the key event reader of this device
         :return: a barcode
         """
         # Using a thread executor here is a workaround for
@@ -149,7 +160,7 @@ class BarcodeReader:
         # so we use a synchronous method instead.
         # While not perfect, it has a much higher success rate.
         loop = asyncio.get_event_loop()
-        result = await loop.run_in_executor(None, self._keyevent_reader.read_line, input_device)
+        result = await loop.run_in_executor(None, keyevent_reader.read_line, input_device)
         return result
 
     def add_listener(self, listener: callable):
