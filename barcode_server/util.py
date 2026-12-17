@@ -12,8 +12,8 @@ def input_device_to_dict(input_device: InputDevice) -> dict:
     return {
         "name": input_device.name,
         "path": input_device.path,
-        "vendorId": f"{input_device.info.vendor: 04x}",
-        "productId": f"{input_device.info.product: 04x}",
+        "vendorId": f"{input_device.info.vendor:04x}",
+        "productId": f"{input_device.info.product:04x}",
     }
 
 

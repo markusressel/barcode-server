@@ -35,7 +35,7 @@ The message is the [event](../reference/api.md#events) as JSON. Subscribe to the
 
 ```console
 $ mosquitto_sub -h mqtt.example.com -u barcode -P mypassword -t barcode-server/barcode
-{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"kitchen","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":" ffff","productId":" 035"},"barcode":"4250168519463"}
+{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"kitchen","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":"ffff","productId":"0035"},"barcode":"4250168519463"}
 ```
 
 With several barcode-servers on one topic, `serverId` tells them apart: set a different `id` for each, and a different

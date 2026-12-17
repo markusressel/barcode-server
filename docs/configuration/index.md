@@ -86,7 +86,8 @@ An environment variable wins over both files.
 ## Which scanners it reads
 
 At least one of the two options is required; barcode-server doesn't start without one. It reads every device that
-matches either of them.
+matches either of them, each device once: a scanner found by its name and by a link in `device_paths` is read by
+the path in `device_paths`.
 
 `devices`
 :   A list of regular expressions ([Python syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax)),
