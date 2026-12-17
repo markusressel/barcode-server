@@ -1249,8 +1249,8 @@ link points to an input device number that the next device plugged in may get, a
 barcode-server, which looks at the path every second, then reads that device and grabs it. Plug the scanner in
 before other devices, or remove the link after you unplug it: <code>sudo rm /dev/input/barcode_scanner</code>.</p>
 </div>
-<p>Remove a pattern in <code>devices</code> that matches the same scanner: barcode-server would see it twice, by its link and by its
-name, and the second reader would fail to grab it and log an error every second.</p>
+<p>A pattern in <code>devices</code> that matches the same scanner does no harm: barcode-server reads a device once, by its link,
+also when it finds it by its name too. The events then carry the link as <code>device.path</code>.</p>
 <p>The rule comes from answers on
 <a href="https://serverfault.com/questions/385260/bind-usb-keyboard-exclusively-to-specific-application/976557#976557">Server Fault</a>
 and <a href="https://stackoverflow.com/questions/63478999/how-to-make-linux-ignore-a-keyboard-while-keeping-it-available-for-my-program-to/63531743#63531743">Stack Overflow</a>.</p>

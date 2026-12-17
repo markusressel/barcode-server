@@ -1220,7 +1220,7 @@ trust.</p>
 <p>The message is the <a href="../../reference/api/#events">event</a> as JSON. Subscribe to the topic to see it, here with
 <code>mosquitto_sub</code> of Mosquitto:</p>
 <div class="language-console highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">$ </span>mosquitto_sub<span class="w"> </span>-h<span class="w"> </span>mqtt.example.com<span class="w"> </span>-u<span class="w"> </span>barcode<span class="w"> </span>-P<span class="w"> </span>mypassword<span class="w"> </span>-t<span class="w"> </span>barcode-server/barcode
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"kitchen","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":" ffff","productId":" 035"},"barcode":"4250168519463"}</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"kitchen","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":"ffff","productId":"0035"},"barcode":"4250168519463"}</span>
 </span></code></pre></div>
 <p>With several barcode-servers on one topic, <code>serverId</code> tells them apart: set a different <code>id</code> for each, and a different
 <code>mqtt.client_id</code>, because a broker allows one connection per client ID.</p>

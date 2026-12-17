@@ -1312,7 +1312,8 @@ item). So an item can't contain a comma there (a pattern of <code>devices</code>
 <p>An environment variable wins over both files.</p>
 <h2 id="which-scanners-it-reads">Which scanners it reads<a class="headerlink" href="#which-scanners-it-reads" title="Permanent link">&para;</a></h2>
 <p>At least one of the two options is required; barcode-server doesn't start without one. It reads every device that
-matches either of them.</p>
+matches either of them, each device once: a scanner found by its name and by a link in <code>device_paths</code> is read by
+the path in <code>device_paths</code>.</p>
 <dl>
 <dt><code>devices</code></dt>
 <dd>

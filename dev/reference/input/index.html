@@ -1213,7 +1213,7 @@ most scanners has a barcode that does that.</p>
 </tr>
 <tr>
 <td><span class="keys"><kbd class="key-backspace">Backspace</kbd></span></td>
-<td>Removes the last character, both when the key goes down and when it is released: one press removes two characters.</td>
+<td>Removes the last character when the key goes down. A key held down removes one character.</td>
 </tr>
 <tr>
 <td><span class="keys"><kbd class="key-alt">Alt</kbd></span> and digits</td>
@@ -1221,7 +1221,7 @@ most scanners has a barcode that does that.</p>
 </tr>
 </tbody>
 </table>
-<p><span class="keys"><kbd class="key-caps-lock">Caps Lock</kbd></span> doesn't change the case; it adds the word <code>capslock</code> to the barcode, see <a href="#other-keys">Other keys</a>.</p>
+<p><span class="keys"><kbd class="key-caps-lock">Caps Lock</kbd></span> doesn't change the case, and adds nothing, see <a href="#other-keys">Other keys</a>.</p>
 <h2 id="characters">Characters<a class="headerlink" href="#characters" title="Permanent link">&para;</a></h2>
 <p>A character is added when its key goes down; a key held down adds it once.</p>
 <table>
@@ -1336,10 +1336,10 @@ most scanners has a barcode that does that.</p>
 </tbody>
 </table>
 <h2 id="other-keys">Other keys<a class="headerlink" href="#other-keys" title="Permanent link">&para;</a></h2>
-<p>Any other key adds its Linux key name without the <code>KEY_</code> in front, in lower case (upper case while Shift is held), and logs a warning
-"Unhandled Keycode". <span class="keys"><kbd class="key-tab">Tab</kbd></span> adds <code>tab</code>, <span class="keys"><kbd class="key-control">Ctrl</kbd></span> adds <code>leftctrl</code>, <span class="keys"><kbd class="key-caps-lock">Caps Lock</kbd></span> adds <code>capslock</code>. If barcodes arrive
-with such words in them, the scanner sends keys barcode-server doesn't expect: set it to send plain characters and
-Enter only.</p>
+<p>Any other key, <span class="keys"><kbd class="key-tab">Tab</kbd></span>, <span class="keys"><kbd class="key-control">Ctrl</kbd></span>, <span class="keys"><kbd class="key-caps-lock">Caps Lock</kbd></span> or <span class="keys"><kbd class="key-f1">F1</kbd></span> for example, adds nothing to the barcode, and logs a warning
+"Unhandled Keycode" with its Linux key name, <code>KEY_TAB</code> for example. If barcodes arrive with characters missing and
+the log shows such warnings, the scanner sends keys barcode-server doesn't expect: set it to send plain characters
+and Enter only.</p>
 
 
 

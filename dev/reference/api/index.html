@@ -1320,7 +1320,7 @@ it fails; until then, the <code>Client-ID</code> counts as connected.</p>
 <p><code>GET /devices</code> lists the scanners barcode-server found at its last search (it searches once a second), as JSON:</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Client-ID: curl"</span><span class="w"> </span>http://127.0.0.1:9654/devices
 </span></code></pre></div>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"BARCODE SCANNER BARCODE SCANNER"</span><span class="p">,</span><span class="nt">"path"</span><span class="p">:</span><span class="s2">"/dev/input/event3"</span><span class="p">,</span><span class="nt">"vendorId"</span><span class="p">:</span><span class="s2">" ffff"</span><span class="p">,</span><span class="nt">"productId"</span><span class="p">:</span><span class="s2">" 035"</span><span class="p">}]</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="s2">"BARCODE SCANNER BARCODE SCANNER"</span><span class="p">,</span><span class="nt">"path"</span><span class="p">:</span><span class="s2">"/dev/input/event3"</span><span class="p">,</span><span class="nt">"vendorId"</span><span class="p">:</span><span class="s2">"ffff"</span><span class="p">,</span><span class="nt">"productId"</span><span class="p">:</span><span class="s2">"0035"</span><span class="p">}]</span>
 </span></code></pre></div>
 <p>Each scanner has the fields of <code>device</code> in an <a href="#events">event</a>. The barcodes themselves only come as events.</p>
 <h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
@@ -1332,8 +1332,8 @@ it fails; until then, the <code>Client-ID</code> counts as connected.</p>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"device"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"BARCODE SCANNER BARCODE SCANNER"</span><span class="p">,</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/dev/input/event3"</span><span class="p">,</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nt">"vendorId"</span><span class="p">:</span><span class="w"> </span><span class="s2">" ffff"</span><span class="p">,</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="s2">" 035"</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nt">"vendorId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ffff"</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0035"</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="p">},</span>
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">"barcode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4250168519463"</span>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
@@ -1350,11 +1350,13 @@ microseconds are left out when they are 0. A
 receiver can't tell the zone from it: run barcode-server's computer, or its container, in a zone the receiver
 knows, UTC for example.</dd>
 <dt><code>device.name</code>, <code>device.path</code></dt>
-<dd>The name of the scanner and its input device.</dd>
+<dd>The name of the scanner and its input device. When <code>device_paths</code> names the scanner, the path is the one written
+there, a link like <code>/dev/input/barcode_scanner</code> for example, also when a pattern of <code>devices</code> matches its name
+too.</dd>
 <dt><code>device.vendorId</code>, <code>device.productId</code></dt>
-<dd>The USB vendor and product IDs of the scanner, as hexadecimal numbers. They start with a space and have at least
-three digits: <code>" 035"</code> is <code>0035</code>. Read them as hexadecimal numbers, which skips the space (<code>int(" 035", 16)</code> is
-53 in Python), rather than comparing the text.</dd>
+<dd>The USB vendor and product IDs of the scanner, as four hexadecimal digits in lower case: <code>"0035"</code> is the product
+ID 0x35. Versions up to 2.5.1 wrote a space in front and left out the first zero (<code>" 035"</code>, <code>" ffff"</code>); a receiver
+that reads them as hexadecimal numbers (<code>int("0035", 16)</code> is 53 in Python) works with both.</dd>
 <dt><code>barcode</code></dt>
 <dd>The text the scanner typed, without the Enter at its end, as described in <a href="../input/">Scanner input</a>.</dd>
 </dl>
