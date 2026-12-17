@@ -6,8 +6,33 @@ on:
     branches: [ master ]
 
 jobs:
-  build:
+  # docs-only pull requests skip the build: "code" is true if a file outside the documentation changed
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '!docs/**'
+              - '!pages/**'
+              - '!**/*.md'
+              - '!zensical.toml'
+              - '!scripts/check-terms.py'
+              - '!.github/workflows/docs.yml'
+              - '!.github/workflows/codespell.yml'
 
+  build:
+    needs: changes
+    # also on pushes, where "changes" doesn't run
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 4

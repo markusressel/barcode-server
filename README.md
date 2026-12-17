@@ -1,281 +1,126 @@
-# barcode-server
+<h1 align="center">
+  <img src="docs/images/logo.svg" width="144" height="144" alt="The logo of barcode-server: a barcode crossed by the red line of a scanner">
+  <br>
+  barcode-server
+</h1>
+<h4 align="center">A daemon that reads barcodes from USB barcode scanners and passes them on over a websocket, HTTP requests or MQTT.</h4>
 
-A simple daemon to read barcodes from USB Barcode Scanners
-and expose them to other service using HTTP calls, a websocket API or MQTT.
+<div align="center">
+
+[![Programming Language](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)]()
+[![Latest Release](https://img.shields.io/github/release/markusressel/barcode-server.svg)](https://github.com/markusressel/barcode-server/releases)
+[![PyPI](https://img.shields.io/pypi/v/barcode-server)](https://pypi.org/project/barcode-server/)
+[![Docker Hub](https://img.shields.io/docker/v/markusressel/barcode-server?label=Docker%20Hub&sort=semver)](https://hub.docker.com/r/markusressel/barcode-server)
+[![Documentation](https://img.shields.io/badge/docs-online-b3261e)](https://markusressel.github.io/barcode-server/)
+[![License](https://img.shields.io/badge/license-AGPLv3-blue.svg)](/LICENSE)
+
+</div>
+
+<p align="center">
+  <a href="https://markusressel.github.io/barcode-server/"><b>Documentation</b></a> ·
+  <a href="https://markusressel.github.io/barcode-server/getting-started/install/"><b>Install</b></a> ·
+  <a href="https://markusressel.github.io/barcode-server/getting-started/first-steps/"><b>First steps</b></a> ·
+  <a href="https://github.com/markusressel/barcode-server/releases"><b>Releases</b></a>
+</p>
+
+<div align="center">
 
 [![asciicast](https://asciinema.org/a/366004.svg)](https://asciinema.org/a/366004)
 
-# Features
+</div>
 
-* [x] Autodetect Barcode Scanner devices on the fly
-* [x] Request Server information via [REST API](#rest-api)
-* [x] Subscribe to barcode events using
-    * [x] [Websocket API](#websocket-api)
-* [x] Push barcode events using
-    * [x] [HTTP requests](#http-request)
-    * [x] [MQTT messages](#mqtt-publish)
-* [x] Get [statistics](#statistics) via Prometheus exporter
+Most USB barcode scanners act like a keyboard: they type the barcode wherever the cursor is. barcode-server takes the
+scanners of a Linux computer for itself and hands every scan to other programs, as JSON.
 
-# How to use
+## Features
 
-## Device Access Permissions
+- Finds scanners by their name or their path, also scanners plugged in while it runs
+- Takes the scanners for itself, so scans aren't typed into the terminal or the window that has the focus
+- Passes every scan on over a websocket, as an HTTP request and to an MQTT broker, in any combination
+- Keeps the scans that couldn't be delivered and tries again; a websocket client that reconnects gets the ones it
+  missed
+- Lists the scanners it reads, and has metrics for Prometheus
 
-Ensure the user running this application is in the correct group for accessing
-input devices (usually `input`), like this:
+## Installation
 
-```
-sudo usermod -a -G input myusername
-```
-
-## Configuration
-
-**barcode-server** uses [container-app-conf](https://github.com/markusressel/container-app-conf)
-to provide configuration via a YAML or TOML file as well as ENV variables. Have a look at the
-[documentation about it](https://github.com/markusressel/container-app-conf).
-
-The config file is searched for in the following locations (in this order):
-
-* `./`
-* `~/.config/`
-* `~/`
-
-See [barcode_server.yaml](/barcode_server.yaml) for an example in this repo.
-
-## Native
+With pip, into a virtual environment of its own (Python 3.13 or newer):
 
 ```shell
-# create venv
-python -m venv ./venv
-# enter venv
-source ./venv/bin/activate
-# install barcode-server
-pip install barcode-server
-# exit venv
-deactivate
-
-# print help
-./venv/bin/barcode-server -h
+python -m venv ~/.local/share/barcode-server/venv
+~/.local/share/barcode-server/venv/bin/pip install barcode-server
 ```
 
-This will give you an overview of all available commands:
+Or with Docker, from the image
+[`markusressel/barcode-server`](https://hub.docker.com/r/markusressel/barcode-server), see
+[Run it in Docker](https://markusressel.github.io/barcode-server/guides/docker/).
+
+The user that runs barcode-server needs to read the input devices, usually by being in the group `input`. See
+[Install](https://markusressel.github.io/barcode-server/getting-started/install/).
+
+## Quick start
+
+Tell barcode-server which scanners to read, in `~/.config/barcode_server.yaml`:
+
+```yaml
+barcode_server:
+  devices:
+    - ".*Barcode.*"
+```
+
+Start it, and connect to its websocket from a second terminal, here with
+[websocat](https://github.com/vi/websocat):
 
 ```shell
-> ./venv/bin/barcode-server -h
-Usage: barcode-server [OPTIONS] COMMAND [ARGS]...
-
-Options:
-  --version   Show the version and exit.
-  -h, --help  Show this message and exit.
-
-Commands:
-  config  Print the current configuration of barcode-server
-  run     Run the barcode-server
+barcode-server run
+websocat "ws://127.0.0.1:9654/?Client-ID=quick-start"
 ```
 
-## Docker
-
-The docker image will by default be launched with the `run` command, making it easier
-for production deployment. When starting the docker container, make sure to pass through
-input devices as well as the configuration file:
-
-```shell
-docker run -it --rm \
-  --name barcode \
-  --device=/dev/input \
-  -v "/home/markus/.config/barcode_server.yaml:/app/barcode_server.yaml" \
-  -e PUID=0 \
-  -e PGID=0 \
-  markusressel/barcode-server
-```
-
-**Note:** Although **barcode-server** will continuously try to detect new devices,
-even when passing through `/dev/input` like shown above, new devices can not be detected
-due to the way docker works. If you need to detect devices in real-time, you have to use
-the native approach.
-
-The user and group id that should be used within the container can be specified using the
-`PUID` and `PGID` environment variables.
-
-To override the default command, simply specify command arguments directly:
-
-```shell
-docker run -it --rm \
-  ...
-  markusressel/barcode-server --help
-```
-
-# Webserver
-
-By default the webserver will listen to `127.0.0.1` on port `9654`.
-
-## Authorization
-
-When specified in the config, an API token is required to authorize clients, which must
-be passed using a `X-Auth-Token` query-param when connecting. Since barcode-scanner doesn't rely on any
-persistence, the token is specified in the configuration file and can not be changed on runtime.
-
-## Rest API
-
-**barcode-server** provides a simple REST API to get some basic information.
-This API can **not** be used to retrieve barcode events. To do that you have to use one of
-the approaches described below.
-
-| Endpoint   | Description                               |
-|------------|-------------------------------------------|
-| `/devices` | A list of all currently detected devices. |
-
-## Websocket API
-
-In addition to the REST API **barcode-server** also exposes a websocket at `/`, which can be used
-to get realtime barcode scan events.
-
-To connect to it, you have to provide
-
-* a `Client-ID` query-param (or header) with a UUID (v4)
-* (optional) a `Drop-Event-Queue` query-param (or header), to ignore events that happened between connections
-* (optional) a `X-Auth-Token` query-param (or header), to authorize the client
-
-Messages received on this websocket are JSON formatted strings with the following format:
+Every scan arrives as JSON:
 
 ```json
-{
-  "id": "33cb5677-3d0b-4faf-9dc4-d19a8ee7d8a1",
-  "serverId": "cash-register-1",
-  "date": "2020-08-03T10:00:00+00:00",
-  "device": {
-    "name": "BARCODE SCANNER BARCODE SCANNER",
-    "path": "/dev/input/event3",
-    "vendorId": "ffff",
-    "productId": "0035"
-  },
-  "barcode": "4250168519463"
-}
+{"id":"0b0e5bd4-3f6c-4bb5-a0de-5c6f2e9e6d51","serverId":"6c1f1c8e-5d2a-4d5e-9a62-1f2b1a7e9c40","date":"2026-12-17T10:00:12.734101","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":" ffff","productId":" 035"},"barcode":"4250168519463"}
 ```
 
-To test the connection you can use f.ex. `websocat`:
+## Documentation
 
-```
-> websocat - autoreconnect:ws://127.0.0.1:9654 --text --header "Client-ID:dc1f14fc-a7a6-4102-af60-2b6e0dcf744c" --header "Drop-Event-Queue:" --header "X-Auth-Token:EmUSqjXGfnQwn5wn6CpzJRZgoazMTRbMNgH7CXwkQG7Ph7stex"
-{"date":"2020-12-20T19:35:04.769739","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":65535,"productId":53},"barcode":"D-t38409355843o52230Lm54784"}
-{"date":"2020-12-20T19:35:06.237408","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":65535,"productId":53},"barcode":"4250168519463"}
-```
+- [Install](https://markusressel.github.io/barcode-server/getting-started/install/) and
+  [First steps](https://markusressel.github.io/barcode-server/getting-started/first-steps/)
+- [How it works](https://markusressel.github.io/barcode-server/how-it-works/)
+- [Configuration](https://markusressel.github.io/barcode-server/configuration/)
+- Guides: [Run it as a service](https://markusressel.github.io/barcode-server/guides/service/),
+  [Run it in Docker](https://markusressel.github.io/barcode-server/guides/docker/),
+  [Receive scans over a websocket](https://markusressel.github.io/barcode-server/guides/websocket/),
+  [Push scans with HTTP requests](https://markusressel.github.io/barcode-server/guides/http/),
+  [Publish scans to MQTT](https://markusressel.github.io/barcode-server/guides/mqtt/),
+  [Keep a scanner from typing elsewhere](https://markusressel.github.io/barcode-server/guides/exclusive-access/),
+  [Monitor it with Prometheus](https://markusressel.github.io/barcode-server/guides/prometheus/)
+- Reference: [Commands](https://markusressel.github.io/barcode-server/reference/cli/),
+  [Server API](https://markusressel.github.io/barcode-server/reference/api/),
+  [Scanner input](https://markusressel.github.io/barcode-server/reference/input/),
+  [Metrics](https://markusressel.github.io/barcode-server/reference/metrics/)
+- [Development](https://markusressel.github.io/barcode-server/development/)
 
-or using query-params:
+## Contributing
 
-```
-> websocat - autoreconnect:ws://127.0.0.1:9654?Client-ID=dc1f14fc-a7a6-4102-af60-2b6e0dcf744c&Drop-Event-Queue=True&X-Auth-Token=EmUSqjXGfnQwn5wn6CpzJRZgoazMTRbMNgH7CXwkQG7Ph7stex
-{"date":"2020-12-20T19:35:04.769739","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":65535,"productId":53},"barcode":"D-t38409355843o52230Lm54784"}
-{"date":"2020-12-20T19:35:06.237408","device":{"name":"BARCODE SCANNER BARCODE SCANNER","path":"/dev/input/event3","vendorId":65535,"productId":53},"barcode":"4250168519463"}
-```
+GitHub is for social coding: if you want to write code, I encourage contributions through pull requests from forks of
+this repository. Create GitHub tickets for bugs and new features and comment on the ones that you are interested in.
 
-## HTTP Request
-
-When configured, you can let **barcode-scanner** issue a HTTP request (defaults to `POST`) when a
-barcode is scanned, which provides the ability to push barcode events to a server that is unaware
-of any client. The body of the request will contain the same JSON as in the websocket API example.
-
-To do this simply add the following section to your config:
-
-```yaml
-barcode_server:
-  [ ... ]
-  http:
-    url: "https://my.domain.com/barcode"
-```
-
-Have a look at the [example config](barcode_server.yaml) for more options.
-
-## MQTT Publish
-
-When configured, you can let **barcode-scanner** publish barcode events to a MQTT broker.
-The payload of the message will contain the same JSON as in the websocket API example.
-
-To do this simply add the following section to your config:
-
-```yaml
-barcode_server:
-  [ ... ]
-  mqtt:
-    host: "my.mqtt.broker"
-```
-
-Have a look at the [example config](barcode_server.yaml) for more options.
-
-## Statistics
-
-**barcode-server** exposes a prometheus exporter (defaults to port `8000`) to give some statistical insight.
-A brief overview of (most) available metrics:
-
-| Name                                | Type    | Description                                     |
-|-------------------------------------|---------|-------------------------------------------------|
-| websocket_client_count              | Gauge   | Number of currently connected websocket clients |
-| devices_count                       | Gauge   | Number of currently detected devices            |
-| scan_count                          | Gauge   | Number of times a scan has been detected        |
-| device_detection_processing_seconds | Summary | Time spent detecting devices                    |
-| rest_endpoint_processing_seconds    | Summary | Time spent in a rest command handler            |
-| notifier_processing_seconds         | Summary | Time spent in a notifier                        |
-
-# FAQ
-
-## Can I lock the Barcode Scanner to this application?
-
-Yes. Most barcode readers normally work like a keyboard, resulting in their input being evaluated by
-the system, which can clutter up your TTY or other open programs.
-**barcode-server** will try to _grab_ input devices, making it the sole recipient of all
-incoming input events from those devices, which should prevent the device from cluttering
-your TTY.
-
-If, for some reason, this does not work for you, try this:
-
-Create a file `/etc/udev/rules.d/10-barcode.rules`:
-
-```
-SUBSYSTEM=="input", ACTION=="add", ATTRS{idVendor}=="xxxx", ATTRS{idProduct}=="yyyy", RUN+="/bin/sh -c 'echo remove > /sys$env{DEVPATH}/uevent'"
-SUBSYSTEM=="input", ACTION=="add", ATTRS{idVendor}=="xxxx", ATTRS{idProduct}=="yyyy", DEVPATH=="*:1.0/*", KERNEL=="event*", RUN+="/bin/sh -c 'ln -sf /dev/input/$kernel /dev/input/barcode_scanner'"
-```
-
-Replace the `idVendor` and `idProduct` values with the values of your barcode reader (a 4 digit hex value with leading
-zeros).
-You can find them in the log output of **barcode-reader** or using `lsusb` with the wireless receiver attached to your
-computer.
-
-Reload udev rules using:
-
-```
-udevadm control --reload
-```
-
-then remove and reinsert the wireless receiver.
-You should now have a symlink in `/dev/input/barcode_scanner`:
-
-```
-ls -lha /dev/input/barcode_scanner
-```
-
-which can be used in the `device_paths` section of the **barcode-server** config.
-
-Source: [This](https://serverfault.com/questions/385260/bind-usb-keyboard-exclusively-to-specific-application/976557#976557)
-and [That](https://stackoverflow.com/questions/63478999/how-to-make-linux-ignore-a-keyboard-while-keeping-it-available-for-my-program-to/63531743#63531743)
-
-# Contributing
-
-GitHub is for social coding: if you want to write code, I encourage contributions
-through pull requests from forks of this repository. Create GitHub tickets for
-bugs and new features and comment on the ones that you are interested in.
-
-# License
+## License
 
 ```text
-barcode-server is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
+barcode-server
+Copyright (C) 2019  Markus Ressel
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+GNU Affero General Public License for more details.
 
-You should have received a copy of the GNU General Public License
+You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
