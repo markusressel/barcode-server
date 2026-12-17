@@ -21,15 +21,16 @@ poetry run pytest
 
 The user needs to read the scanner, see [Install](../getting-started/install.md#allow-it-to-read-the-scanners).
 
-`make docker-latest` builds the Docker image as `markusressel/barcode-server:latest`.
+`just docker-latest` builds the Docker image as `markusressel/barcode-server:latest`.
 
 ## The documentation
 
 The site is built with [Zensical](https://zensical.org) from the folder `docs/`:
 
 ```shell
-make docs        # builds into site/; a broken link or anchor fails
-make docs-serve  # serves it on http://localhost:8001, rebuilt on changes
+just docs        # builds into site/; a broken link or anchor fails
+just docs-serve  # serves it on http://localhost:8001, rebuilt on changes
 ```
 
-Both need [uv](https://docs.astral.sh/uv/), which fetches the pinned version of Zensical.
+Both need [just](https://just.systems/) and [uv](https://docs.astral.sh/uv/), which fetches the pinned version of
+Zensical. `make docs` works too: the Makefile passes every target on to just.

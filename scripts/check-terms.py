@@ -3,7 +3,7 @@
 Checks the links of docs/javascripts/terms.js against a built site: each target page has to exist, and so does its
 anchor. The strict build of Zensical can't see these links, because the script makes them in the browser.
 
-    scripts/check-terms.py site/        # after `zensical build`; `make docs` runs both
+    scripts/check-terms.py site/        # after `zensical build`; `just docs` runs both
 """
 
 import json

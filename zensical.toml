@@ -1,6 +1,6 @@
 # The documentation site, built with Zensical (https://zensical.org):
-#   make docs-serve     # preview on http://localhost:8001, rebuilt on changes
-#   make docs           # build into site/; a broken link or anchor fails
+#   just docs-serve     # preview on http://localhost:8001, rebuilt on changes
+#   just docs           # build into site/; a broken link or anchor fails
 # .github/workflows/docs.yml publishes it to GitHub Pages, a version per release (see [project.extra.version] and
 # AGENTS.md).
 

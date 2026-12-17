@@ -1,7 +1,8 @@
 # AGENTS.md
 
 barcode-server is a Python daemon (`barcode_server/`) that reads USB barcode scanners through evdev and passes each
-scan on over a websocket, HTTP requests and MQTT. Dependencies are managed with Poetry; `make test` runs the tests.
+scan on over a websocket, HTTP requests and MQTT. Dependencies are managed with Poetry. The recipes are in the `Justfile` (`just test` runs the tests); the `Makefile`
+only passes its targets on to just.
 
 ## Documentation
 
@@ -21,14 +22,14 @@ version `2.5.1`). Its sections are folders, as in the navigation:
 - A new page goes into the folder of its kind and into `nav` of `zensical.toml`.
 - When a change affects what users see or do (a new or changed option, default, endpoint, header, event field,
   metric, key, or a fixed limitation), update the matching pages in the same pull request.
-- `make docs` builds the site and must pass: a broken link or anchor fails. `make docs-serve` previews it on
+- `just docs` builds the site and must pass: a broken link or anchor fails. `just docs-serve` previews it on
   http://localhost:8001. Both need `uv`. Links between pages are relative (`../configuration/index.md#delivery`,
   anchors as the site makes them); links to files outside `docs/` are absolute GitHub URLs.
 - The README links to the site without a version (`https://markusressel.github.io/barcode-server/guides/http/`).
   `pages/404.html` forwards such a link to the version the root shows (`latest`, or `dev` before the first release
   with docs), so a page must keep its path.
 - `docs/javascripts/terms.js` links the first mention of a term on each page to the section that explains it, like
-  Wikipedia. A new concept with a section of its own gets an entry; `make docs` checks the targets
+  Wikipedia. A new concept with a section of its own gets an entry; `just docs` checks the targets
   (`scripts/check-terms.py`). Write the term the same way everywhere, so it is found: "receiver", "queue", options
   as `server.host` in `code`.
 - The colors of the site (`docs/stylesheets/extra.css`) are those of a barcode and its scanner: black bars, white

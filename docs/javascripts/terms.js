@@ -3,7 +3,7 @@
  * or phrase of the text ("receiver", case-insensitive) or an option, header or command in `code` (`device_paths`,
  * exact). Not linked: mentions on the page the term points to, in headings, code blocks and existing links.
  *
- * Targets are paths of the site (as in the address bar after /barcode-server/<version>/), with an anchor. `make docs`
+ * Targets are paths of the site (as in the address bar after /barcode-server/<version>/), with an anchor. `just docs`
  * checks that each one exists (scripts/check-terms.py), so keep the TERMS block valid JSON.
  */
 
