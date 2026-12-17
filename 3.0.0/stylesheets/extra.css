@@ -1,0 +1,120 @@
+/*
+ * The colors of the site. barcode-server has no user interface to take them from, so they are those of a barcode
+ * and its scanner: black bars on white paper, and the red line of the scanner's laser. The dark scheme is the bars'
+ * black, the light one the paper. Body text has 11:1 in the dark scheme and 15:1 in the light one, links at least
+ * 4.5:1 (WCAG AA) on the page and on code.
+ */
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 210;
+  /* the black of the bars, a little softer */
+  --md-default-bg-color: #141618;
+  --md-default-bg-color--light: #141618b3;
+  --md-default-bg-color--lighter: #1416184d;
+  --md-default-bg-color--lightest: #1416181f;
+  /* the white of the paper, a little softer */
+  --md-default-fg-color: #dcdcdc;
+  --md-default-fg-color--light: #8f969c;
+  --md-default-fg-color--lighter: #8f969c80;
+  --md-default-fg-color--lightest: #8f969c29;
+  --md-typeset-color: #c8cacc;
+  /* the red of the laser line, lighter for 6.5:1 on the black */
+  --md-typeset-a-color: #ff6b5e;
+  --md-primary-fg-color: #1c1f22;
+  --md-primary-fg-color--light: #3a3f44;
+  --md-primary-fg-color--dark: #101214;
+  --md-primary-bg-color: #dcdcdc;
+  --md-primary-bg-color--light: #8f969c;
+  --md-accent-fg-color: #ff8a80;
+  --md-accent-fg-color--transparent: #ff6b5e1f;
+  --md-code-bg-color: #1c1f22;
+  --md-code-fg-color: #c8cacc;
+  --md-footer-bg-color: #1c1f22;
+  --md-footer-bg-color--dark: #141618;
+  --md-footer-fg-color: #dcdcdc;
+  --md-footer-fg-color--light: #8f969c;
+  --md-footer-fg-color--lighter: #8f969c;
+  --md-typeset-table-color: #3a3f44;
+  --md-admonition-bg-color: #1c1f22;
+}
+
+/* the theme makes the headings of the dark scheme pure white */
+[data-md-color-scheme="slate"] .md-typeset :is(h1, h2, h3, h4, h5, h6),
+[data-md-color-scheme="slate"] .md-header__title {
+  color: #e8e8e8;
+}
+
+[data-md-color-scheme="default"] {
+  /* the white of the paper, a little warmer */
+  --md-default-bg-color: #f7f7f5;
+  --md-default-bg-color--light: #f7f7f5b3;
+  --md-default-bg-color--lighter: #f7f7f54d;
+  --md-default-bg-color--lightest: #f7f7f51f;
+  /* the black of the bars */
+  --md-default-fg-color: #1a1c1e;
+  --md-default-fg-color--light: #5f666c;
+  --md-typeset-color: #1a1c1e;
+  /* the red of the laser line, darker for 6:1 on the paper */
+  --md-typeset-a-color: #b3261e;
+  --md-primary-fg-color: #ebebe8;
+  --md-primary-fg-color--light: #f7f7f5;
+  --md-primary-fg-color--dark: #dededa;
+  --md-primary-bg-color: #1a1c1e;
+  --md-primary-bg-color--light: #5f666c;
+  --md-accent-fg-color: #8e1c15;
+  --md-accent-fg-color--transparent: #b3261e1a;
+  --md-code-bg-color: #ebebe8;
+  --md-code-fg-color: #1a1c1e;
+  --md-footer-bg-color: #ebebe8;
+  --md-footer-bg-color--dark: #dededa;
+  --md-footer-fg-color: #1a1c1e;
+  --md-footer-fg-color--light: #5f666c;
+  --md-footer-fg-color--lighter: #5f666c;
+  --md-typeset-table-color: #cfcfca;
+}
+
+/* the header ends in a plain line instead of a shadow */
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+}
+
+/* the light header in the gray of the scheme, not the white of the theme */
+[data-md-color-scheme="default"] .md-header {
+  background-color: var(--md-primary-fg-color);
+}
+
+/* tables and code blocks with a rounded border */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+/*
+ * The page shown in the navigation, in the red of the laser line. Only its color and corners: the theme draws the
+ * box with its own padding, and a margin moves it out of line on wide screens.
+ */
+.md-nav__link--active {
+  color: var(--md-typeset-a-color);
+  border-radius: 4px;
+}
+
+/* a link that terms.js made keeps its color, with a dotted line until it is hovered */
+.md-typeset a.bcs-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a.bcs-term:hover {
+  text-decoration-style: solid;
+}
+
+/* the terms of a definition list stand out from their text, as the bold names of a list do */
+.md-typeset dt {
+  font-weight: 600;
+}
