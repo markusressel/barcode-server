@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">barcode-server</title>
+  <!--
+    The logo of barcode-server (site logo, favicon, README header): the bars of a barcode on a white label, crossed
+    by the red line of a scanner's laser, which moves up and down over them. No motion with prefers-reduced-motion.
+  -->
+  <style>
+    .laser { animation: scan 2.4s ease-in-out infinite alternate; }
+    @keyframes scan {
+      from { transform: translateY(-14px); }
+      to { transform: translateY(14px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .laser { animation: none; }
+    }
+  </style>
+  <rect x="4" y="10" width="56" height="44" rx="6" fill="#f7f7f5" stroke="#1a1c1e" stroke-width="2"/>
+  <g fill="#1a1c1e">
+    <rect x="11" y="17" width="3" height="30"/>
+    <rect x="16" y="17" width="1.5" height="30"/>
+    <rect x="19.5" y="17" width="4" height="30"/>
+    <rect x="25.5" y="17" width="1.5" height="30"/>
+    <rect x="29" y="17" width="3" height="30"/>
+    <rect x="34" y="17" width="1.5" height="30"/>
+    <rect x="37.5" y="17" width="4" height="30"/>
+    <rect x="43.5" y="17" width="1.5" height="30"/>
+    <rect x="47" y="17" width="1.5" height="30"/>
+    <rect x="50.5" y="17" width="3" height="30"/>
+  </g>
+  <g class="laser">
+    <rect x="6" y="30.5" width="52" height="3" rx="1.5" fill="#e53935" opacity="0.9"/>
+  </g>
+</svg>
