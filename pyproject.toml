@@ -3,7 +3,7 @@ name = "barcode-server"
 version = "2.5.1"
 description = "A simple daemon to expose USB Barcode Scanner data to other services using Websockets, Webhooks or MQTT."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<4.0"
 license = { text = "AGPL-3.0-or-later" }
 authors = [ { name = "Markus Ressel", email = "mail@markusressel.de" } ]
 
@@ -26,7 +26,7 @@ dependencies = [
     "evdev",
     "orjson",
     "aiohttp",
-    "aiomqtt",
+    "aiomqtt >=2.0.0,<3.0.0",
     "prometheus-client",
     "prometheus_async",
     "click",
