@@ -1109,17 +1109,17 @@
 
 
 <h1 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h1>
-<p>barcode-server is written in Python and uses <a href="https://python-poetry.org/">Poetry</a>. The rules for changes, for this
+<p>barcode-server is written in Python and uses <a href="https://docs.astral.sh/uv/">uv</a>. The rules for changes, for this
 documentation too, are in <a href="https://github.com/markusressel/barcode-server/blob/master/AGENTS.md">AGENTS.md</a>.</p>
 <h2 id="build-and-test">Build and test<a class="headerlink" href="#build-and-test" title="Permanent link">&para;</a></h2>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/markusressel/barcode-server.git
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>barcode-server
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>poetry<span class="w"> </span>install<span class="w"> </span>--extras<span class="w"> </span><span class="nb">test</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>poetry<span class="w"> </span>run<span class="w"> </span>pytest
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>sync
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">The example configuration sends scans to a public test API</p>
-<p><code>poetry run barcode-server run</code> starts barcode-server from the checkout. Started in the checkout's folder, it reads
+<p><code>uv run barcode-server run</code> starts barcode-server from the checkout. Started in the checkout's folder, it reads
 the checkout's <code>barcode_server.yaml</code>, an example of every option: it sends every scan by HTTP to a public test
 API, and to an MQTT broker that doesn't exist. It also sets <code>server.api_token</code>, so clients need that token, and
 <code>log_level: DEBUG</code>. Edit it before the first start: <code>devices</code> to match your scanner, and remove the <code>http</code> and
