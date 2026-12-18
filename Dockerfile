@@ -1,17 +1,21 @@
 # Docker image for barcode-server
 # dont use alpine for python builds: https://pythonspeed.com/articles/alpine-docker-python/
 
-# The pinned dependencies of poetry.lock as a requirements file. This stage runs on the platform of the build machine
-# (BUILDPLATFORM), not under the emulation of the target platform: Poetry's own dependencies (rapidfuzz, zstandard)
-# have no wheels for linux/arm/v7 and took half an hour to compile there.
-FROM --platform=$BUILDPLATFORM python:3.13-slim AS requirements
-ENV PIP_DISABLE_PIP_VERSION_CHECK=on PIP_NO_CACHE_DIR=on
-RUN pip install "poetry==2.3.2" "poetry-plugin-export==1.10.2"
+# uv for the build machine's platform (BUILDPLATFORM): the stage below runs there
+FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:0.13.15 AS uv
+
+# The pinned dependencies of uv.lock as a requirements file, and the wheel of barcode-server. This stage runs on the
+# platform of the build machine, not under the emulation of the target platform, which is slow; the wheel is pure
+# Python, the same for every platform.
+FROM --platform=$BUILDPLATFORM python:3.13-slim AS build
+COPY --from=uv /uv /bin/uv
 WORKDIR /src
-# README.md: pyproject.toml names it, and poetry check needs it
-COPY README.md poetry.lock pyproject.toml ./
-RUN poetry check --lock \
- && poetry export --only main --format requirements.txt --output requirements.txt
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-dev --no-emit-project --format requirements.txt --output-file requirements.txt
+# README.md and LICENSE: pyproject.toml names them
+COPY README.md LICENSE ./
+COPY barcode_server barcode_server
+RUN uv build --wheel --out-dir dist
 
 FROM python:3.13-slim
 
@@ -20,7 +24,7 @@ WORKDIR /app
 
 # The dependencies first, so that a change of the code reuses this layer. evdev (and ruamel-yaml-clib on arm/v7)
 # have no wheels and are compiled: the compiler is removed again in the same layer.
-COPY --from=requirements /src/requirements.txt ./
+COPY --from=build /src/requirements.txt ./
 RUN apt-get update \
  && apt-get -y install --no-install-recommends gcc libc6-dev linux-libc-dev \
  && pip install --require-hashes -r requirements.txt \
@@ -28,9 +32,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # barcode-server itself, without dependencies: they are installed above
-COPY README.md pyproject.toml ./
-COPY barcode_server barcode_server
-RUN pip install --no-deps .
+COPY --from=build /src/dist/*.whl /tmp/
+RUN pip install --no-deps /tmp/*.whl && rm /tmp/*.whl
 
 COPY docker docker
 

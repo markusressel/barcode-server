@@ -1,6 +1,6 @@
 # Development
 
-barcode-server is written in Python and uses [Poetry](https://python-poetry.org/). The rules for changes, for this
+barcode-server is written in Python and uses [uv](https://docs.astral.sh/uv/). The rules for changes, for this
 documentation too, are in [AGENTS.md](https://github.com/markusressel/barcode-server/blob/master/AGENTS.md).
 
 ## Build and test
@@ -8,12 +8,12 @@ documentation too, are in [AGENTS.md](https://github.com/markusressel/barcode-se
 ```shell
 git clone https://github.com/markusressel/barcode-server.git
 cd barcode-server
-poetry install --extras test
-poetry run pytest
+uv sync
+uv run pytest
 ```
 
 !!! warning "The example configuration sends scans to a public test API"
-    `poetry run barcode-server run` starts barcode-server from the checkout. Started in the checkout's folder, it reads
+    `uv run barcode-server run` starts barcode-server from the checkout. Started in the checkout's folder, it reads
     the checkout's `barcode_server.yaml`, an example of every option: it sends every scan by HTTP to a public test
     API, and to an MQTT broker that doesn't exist. It also sets `server.api_token`, so clients need that token, and
     `log_level: DEBUG`. Edit it before the first start: `devices` to match your scanner, and remove the `http` and

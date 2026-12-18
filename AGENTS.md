@@ -1,8 +1,8 @@
 # AGENTS.md
 
 barcode-server is a Python daemon (`barcode_server/`) that reads USB barcode scanners through evdev and passes each
-scan on over a websocket, HTTP requests and MQTT. Dependencies are managed with Poetry. The recipes are in the `Justfile` (`just test` runs
-the tests); the `Makefile` only passes its targets on to just.
+scan on over a websocket, HTTP requests and MQTT. Dependencies are managed with uv (`uv.lock`). The recipes are in
+the `Justfile` (`just test` runs the tests); the `Makefile` only passes its targets on to just.
 
 ## Documentation
 
