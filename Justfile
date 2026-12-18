@@ -14,15 +14,13 @@ docker-image:
 docker-latest:
     docker build . --file Dockerfile --tag markusressel/barcode-server:latest
 
-# Build the source distribution
+# Build the source distribution and the wheel into dist/
 build:
-    git stash
-    python setup.py sdist
-    -git stash pop
+    uv build
 
 # Run the tests
 test:
-    poetry run pytest
+    uv run pytest
 
 # Build the documentation into site/; a broken link or anchor fails
 docs:

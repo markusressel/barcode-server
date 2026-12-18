@@ -4,12 +4,12 @@ version = "3.0.0"
 description = "A simple daemon to expose USB Barcode Scanner data to other services using Websockets, Webhooks or MQTT."
 readme = "README.md"
 requires-python = ">=3.13,<4.0"
-license = { text = "AGPL-3.0-or-later" }
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [ { name = "Markus Ressel", email = "mail@markusressel.de" } ]
 
 keywords = ["barcode", "asyncio", "qrcode", "http", "mqtt", "server", "websocket"]
 classifiers = [
-    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.7",
@@ -33,19 +33,24 @@ dependencies = [
     "ruamel-yaml-clib ==0.2.15",
 ]
 
-[project.optional-dependencies]
-test = [
+[dependency-groups]
+dev = [
     "pytest",
     "pytest-aiohttp",
-    "pytest-mock"
+    "pytest-mock",
 ]
 
 [project.scripts]
 barcode-server = "barcode_server.cli:cli"
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# the package is barcode_server/ in the root, not in src/
+module-name = "barcode_server"
+module-root = ""
 
 [tool.pytest.ini_options]
 testpaths = [

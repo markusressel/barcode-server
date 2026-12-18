@@ -41,23 +41,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry
-          poetry install --extras test
+        # --locked: fails if uv.lock doesn't match pyproject.toml
+        run: uv sync --locked
       - name: Lint with flake8
         run: |
-          pip install flake8
           # stop the build if there are Python syntax errors or undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          uvx flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --extend-exclude .venv
           # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+          uvx flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --extend-exclude .venv
       - name: Test with pytest
         run: |
           cd tests
-          poetry run pytest
+          uv run pytest
